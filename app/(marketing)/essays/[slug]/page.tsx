@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { mediaUrl } from "@/lib/media-url";
-import { SITE_URL, absoluteUrl, isoDate } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, absoluteUrl, isoDate } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `/essays/${post.slug}`;
   const image = post.coverId
     ? {
-        url: `${mediaUrl(post.coverId)}?w=1280`,
+        url: `${mediaUrl(post.coverId)}?w=1280&fm=jpg`,
         width: 1280,
         height: 853,
         alt: post.title,
@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: url },
     openGraph: {
       type: "article",
+      siteName: SITE_NAME,
       url,
       title: post.title,
       description: post.description ?? undefined,
@@ -70,7 +71,7 @@ export default async function Essay({ params }: Props) {
           url: absoluteUrl(`/essays/${post.slug}`),
           mainEntityOfPage: absoluteUrl(`/essays/${post.slug}`),
           image: post.coverId
-            ? absoluteUrl(`${mediaUrl(post.coverId)}?w=1280`)
+            ? absoluteUrl(`${mediaUrl(post.coverId)}?w=1280&fm=jpg`)
             : undefined,
           wordCount: words,
           inLanguage: "en",
@@ -115,7 +116,7 @@ export default async function Essay({ params }: Props) {
         {post.coverId && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`${mediaUrl(post.coverId)}?w=1280`}
+            src={`${mediaUrl(post.coverId)}?w=1280&fm=jpg`}
             alt=""
             className="mb-10 aspect-[3/2] w-full object-contain mix-blend-multiply"
           />

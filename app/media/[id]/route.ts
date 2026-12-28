@@ -9,7 +9,8 @@ const WIDTHS = new Set([160, 320, 480, 640, 1280]);
 // id), so browsers and the cdn may keep it forever.
 // ?w=320 returns a 3:2 thumbnail made here rather than shrunk by the
 // browser, which keeps thin line art crisp; &trim=1 first crops away the
-// empty margin around a drawing so it fills the frame.
+// empty margin around a drawing so it fills the frame; &fm=jpg returns a
+// jpeg, for telegram and other link previews that do not take webp.
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -37,7 +38,8 @@ export async function GET(
   if (url.searchParams.get("trim") === "1") {
     image = sharp(await image.trim({ threshold: 20 }).toBuffer());
   }
-  const thumb = await image
+  const jpeg = url.searchParams.get("fm") === "jpg";
+  const resized = image
     .resize({
       width,
       height: Math.round((width * 2) / 3),
@@ -45,11 +47,16 @@ export async function GET(
       background: "#ffffff",
       kernel: "lanczos3",
     })
-    .sharpen({ sigma: 0.6 })
-    .webp({ quality: 90 })
-    .toBuffer();
+    .sharpen({ sigma: 0.6 });
+  const thumb = await (
+    jpeg
+      ? resized
+          .flatten({ background: "#ffffff" })
+          .jpeg({ quality: 90, chromaSubsampling: "4:4:4" })
+      : resized.webp({ quality: 90 })
+  ).toBuffer();
 
   return new Response(new Uint8Array(thumb), {
-    headers: { ...headers, "Content-Type": "image/webp" },
+    headers: { ...headers, "Content-Type": jpeg ? "image/jpeg" : "image/webp" },
   });
 }

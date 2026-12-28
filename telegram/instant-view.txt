@@ -1,0 +1,24 @@
+# Telegram Instant View template for usufdev.com essays.
+# Paste into https://instantview.telegram.org/my/usufdev.com
+~version: "2.1"
+
+?path: /essays/[^/]+/?
+!exists: //article//h1
+
+title: //article//h1
+author: //meta[@name="author"]/@content
+author_url: //meta[@property="article:author"]/@content
+@datetime(0): //article//time/@datetime
+published_date: $@
+
+site_name: "usufdev"
+description: //meta[@property="og:description"]/@content
+image_url: //meta[@property="og:image"]/@content
+
+@wrap(<figure>): //article/img
+cover: $@
+
+body: //article/div[has-class("essay-body")]
+
+# markdown puts images in their own paragraph; telegram wants a figure
+<figure>: $body//p[.//img][not(normalize-space(.))]
