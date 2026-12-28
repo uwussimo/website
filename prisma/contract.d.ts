@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a25b568d808cd4c803da014b0dc128756eb2604d9591f9ae501306789b7b1c3f'>;
+  StorageHashBase<'0cfe058757fa573069e772124b9dfc4e3265cd7a2a299ca10ac885d9bb929bda'>;
 export type ExecutionHash =
   ExecutionHashBase<'4a396e50da47700d617a0ef6d49d00301e1e37841773c2796176db548de40fec'>;
 export type ProfileHash =
@@ -260,6 +260,7 @@ export type FieldOutputTypes = {
     };
     readonly Essay: {
       readonly content: CodecTypes['pg/text@1']['output'];
+      readonly coverId: CodecTypes['pg/text@1']['output'] | null;
       readonly date: CodecTypes['pg/text@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -334,19 +335,24 @@ export type FieldOutputTypes = {
       readonly value: CodecTypes['pg/json@1']['output'];
     };
     readonly Startup: {
+      readonly appStoreUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly cofounders: CodecTypes['pg/text@1']['output'] | null;
       readonly description: CodecTypes['pg/text@1']['output'];
       readonly featured: CodecTypes['pg/bool@1']['output'];
       readonly founded: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly instagramUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly link: CodecTypes['pg/text@1']['output'] | null;
       readonly logoId: CodecTypes['pg/text@1']['output'] | null;
       readonly mrr: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly playStoreUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly sortOrder: CodecTypes['pg/int4@1']['output'];
       readonly status: CodecTypes['pg/text@1']['output'];
       readonly users: CodecTypes['pg/text@1']['output'];
+      readonly videoUrl: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly Talk: {
       readonly dateLabel: CodecTypes['pg/text@1']['output'];
@@ -373,6 +379,7 @@ export type FieldInputTypes = {
     };
     readonly Essay: {
       readonly content: CodecTypes['pg/text@1']['input'];
+      readonly coverId: CodecTypes['pg/text@1']['input'] | null;
       readonly date: CodecTypes['pg/text@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -447,19 +454,24 @@ export type FieldInputTypes = {
       readonly value: CodecTypes['pg/json@1']['input'];
     };
     readonly Startup: {
+      readonly appStoreUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly cofounders: CodecTypes['pg/text@1']['input'] | null;
       readonly description: CodecTypes['pg/text@1']['input'];
       readonly featured: CodecTypes['pg/bool@1']['input'];
       readonly founded: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly instagramUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly link: CodecTypes['pg/text@1']['input'] | null;
       readonly logoId: CodecTypes['pg/text@1']['input'] | null;
       readonly mrr: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly playStoreUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly sortOrder: CodecTypes['pg/int4@1']['input'];
       readonly status: CodecTypes['pg/text@1']['input'];
       readonly users: CodecTypes['pg/text@1']['input'];
+      readonly videoUrl: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Talk: {
       readonly dateLabel: CodecTypes['pg/text@1']['input'];
@@ -486,6 +498,7 @@ export type StorageColumnTypes = {
     };
     readonly Essay: {
       readonly content: CodecTypes['pg/text@1']['output'];
+      readonly coverId: CodecTypes['pg/text@1']['output'] | null;
       readonly date: CodecTypes['pg/text@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -560,19 +573,24 @@ export type StorageColumnTypes = {
       readonly value: CodecTypes['pg/json@1']['output'];
     };
     readonly Startup: {
+      readonly appStoreUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly cofounders: CodecTypes['pg/text@1']['output'] | null;
       readonly description: CodecTypes['pg/text@1']['output'];
       readonly featured: CodecTypes['pg/bool@1']['output'];
       readonly founded: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly instagramUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly link: CodecTypes['pg/text@1']['output'] | null;
       readonly logoId: CodecTypes['pg/text@1']['output'] | null;
       readonly mrr: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly playStoreUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly sortOrder: CodecTypes['pg/int4@1']['output'];
       readonly status: CodecTypes['pg/text@1']['output'];
       readonly users: CodecTypes['pg/text@1']['output'];
+      readonly videoUrl: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly Talk: {
       readonly dateLabel: CodecTypes['pg/text@1']['output'];
@@ -599,6 +617,7 @@ export type StorageColumnInputTypes = {
     };
     readonly Essay: {
       readonly content: CodecTypes['pg/text@1']['input'];
+      readonly coverId: CodecTypes['pg/text@1']['input'] | null;
       readonly date: CodecTypes['pg/text@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -673,19 +692,24 @@ export type StorageColumnInputTypes = {
       readonly value: CodecTypes['pg/json@1']['input'];
     };
     readonly Startup: {
+      readonly appStoreUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly cofounders: CodecTypes['pg/text@1']['input'] | null;
       readonly description: CodecTypes['pg/text@1']['input'];
       readonly featured: CodecTypes['pg/bool@1']['input'];
       readonly founded: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly instagramUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly link: CodecTypes['pg/text@1']['input'] | null;
       readonly logoId: CodecTypes['pg/text@1']['input'] | null;
       readonly mrr: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly playStoreUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly sortOrder: CodecTypes['pg/int4@1']['input'];
       readonly status: CodecTypes['pg/text@1']['input'];
       readonly users: CodecTypes['pg/text@1']['input'];
+      readonly videoUrl: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Talk: {
       readonly dateLabel: CodecTypes['pg/text@1']['input'];
@@ -713,6 +737,7 @@ export namespace Models {
   };
   export type public_Essay = {
     content: CodecTypes['pg/text@1']['output'];
+    coverId: CodecTypes['pg/text@1']['output'] | null;
     date: CodecTypes['pg/text@1']['output'];
     description: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
@@ -795,19 +820,24 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_Startup = {
+    appStoreUrl: CodecTypes['pg/text@1']['output'] | null;
+    cofounders: CodecTypes['pg/text@1']['output'] | null;
     description: CodecTypes['pg/text@1']['output'];
     featured: CodecTypes['pg/bool@1']['output'];
     founded: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
+    instagramUrl: CodecTypes['pg/text@1']['output'] | null;
     link: CodecTypes['pg/text@1']['output'] | null;
     logoId: CodecTypes['pg/text@1']['output'] | null;
     mrr: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
+    playStoreUrl: CodecTypes['pg/text@1']['output'] | null;
     role: CodecTypes['pg/text@1']['output'];
     slug: CodecTypes['pg/text@1']['output'];
     sortOrder: CodecTypes['pg/int4@1']['output'];
     status: CodecTypes['pg/text@1']['output'];
     users: CodecTypes['pg/text@1']['output'];
+    videoUrl: CodecTypes['pg/text@1']['output'] | null;
     readonly [RelationKeys]?: never;
   };
   export type public_Talk = {
@@ -907,6 +937,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly coverId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly date: {
                   readonly nativeType: 'text';
@@ -1313,6 +1348,16 @@ type ContractBase = Omit<
             };
             readonly Startup: {
               columns: {
+                readonly appStoreUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly cofounders: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly description: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1337,6 +1382,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly instagramUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly link: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1356,6 +1406,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly playStoreUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly role: {
                   readonly nativeType: 'text';
@@ -1385,6 +1440,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly videoUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
@@ -1535,6 +1595,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly coverId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly date: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1570,6 +1634,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly content: { readonly column: 'content' };
+                readonly coverId: { readonly column: 'coverId' };
                 readonly date: { readonly column: 'date' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
@@ -1924,6 +1989,14 @@ type ContractBase = Omit<
           };
           readonly Startup: {
             readonly fields: {
+              readonly appStoreUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cofounders: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1940,6 +2013,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly instagramUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly link: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1954,6 +2031,10 @@ type ContractBase = Omit<
               };
               readonly name: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly playStoreUrl: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly role: {
@@ -1976,25 +2057,34 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly videoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
               readonly table: 'Startup';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly appStoreUrl: { readonly column: 'appStoreUrl' };
+                readonly cofounders: { readonly column: 'cofounders' };
                 readonly description: { readonly column: 'description' };
                 readonly featured: { readonly column: 'featured' };
                 readonly founded: { readonly column: 'founded' };
                 readonly id: { readonly column: 'id' };
+                readonly instagramUrl: { readonly column: 'instagramUrl' };
                 readonly link: { readonly column: 'link' };
                 readonly logoId: { readonly column: 'logoId' };
                 readonly mrr: { readonly column: 'mrr' };
                 readonly name: { readonly column: 'name' };
+                readonly playStoreUrl: { readonly column: 'playStoreUrl' };
                 readonly role: { readonly column: 'role' };
                 readonly slug: { readonly column: 'slug' };
                 readonly sortOrder: { readonly column: 'sortOrder' };
                 readonly status: { readonly column: 'status' };
                 readonly users: { readonly column: 'users' };
+                readonly videoUrl: { readonly column: 'videoUrl' };
               };
             };
           };

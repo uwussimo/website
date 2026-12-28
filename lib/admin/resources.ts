@@ -62,11 +62,16 @@ export type Resource = {
 };
 
 const statusChip = (status: unknown): Chip =>
-  status === "active"
-    ? { label: "live", tone: "live" }
-    : status === "stealth"
-      ? { label: "stealth", tone: "warn" }
-      : { label: status === "acquired" ? "acquired" : "ended", tone: "quiet" };
+  status === "building"
+    ? { label: "building now", tone: "live" }
+    : status === "active"
+      ? { label: "live", tone: "live" }
+      : status === "stealth"
+        ? { label: "stealth", tone: "warn" }
+        : {
+            label: status === "acquired" ? "acquired" : "ended",
+            tone: "quiet",
+          };
 
 export const resources: Resource[] = [
   {
@@ -113,6 +118,7 @@ export const resources: Resource[] = [
         type: "segmented",
         required: true,
         options: [
+          { value: "building", label: "Building now" },
           { value: "active", label: "Live" },
           { value: "stealth", label: "Stealth" },
           { value: "discontinued", label: "Ended" },
@@ -128,10 +134,46 @@ export const resources: Resource[] = [
       },
       {
         section: "Basics",
+        name: "appStoreUrl",
+        label: "App Store",
+        type: "url",
+        placeholder: "https://apps.apple.com/…",
+      },
+      {
+        section: "Basics",
+        name: "playStoreUrl",
+        label: "Google Play",
+        type: "url",
+        placeholder: "https://play.google.com/store/apps/…",
+      },
+      {
+        section: "Basics",
+        name: "instagramUrl",
+        label: "Instagram",
+        type: "url",
+        placeholder: "https://instagram.com/…",
+      },
+      {
+        section: "Basics",
+        name: "videoUrl",
+        label: "Video",
+        type: "text",
+        placeholder: "/videos/….mp4",
+        help: "A short mp4, shown under the screenshots. Put the file in public/videos.",
+      },
+      {
+        section: "Basics",
+        name: "cofounders",
+        label: "Team",
+        type: "textarea",
+        help: "One person per line: Name | Role | photo url | link. Only the name is required. Add yourself to set your place and role in the list.",
+      },
+      {
+        section: "Basics",
         name: "logoId",
         label: "Logo",
         type: "image",
-        help: "Square works best. Without one, the website's favicon is used.",
+        help: "Square works best. Without one, the website's app icon or favicon is used.",
       },
       {
         section: "Numbers",
@@ -195,7 +237,7 @@ export const resources: Resource[] = [
         : row.endDate === "present"
           ? { label: "current", tone: "live" }
           : null,
-    siteHref: () => "/about#experience",
+    siteHref: () => "/about",
     orderBy: { field: "sortOrder", direction: "asc" },
     reorderable: true,
     polaroids: true,
@@ -319,6 +361,13 @@ export const resources: Resource[] = [
         help: "Shown in lists and search results.",
       },
       {
+        section: "Basics",
+        name: "coverId",
+        label: "Thumbnail",
+        type: "image",
+        help: "A landscape doodle, 3:2. Shown in essay lists and at the top of the essay.",
+      },
+      {
         section: "Content",
         name: "content",
         label: "Essay",
@@ -359,7 +408,7 @@ export const resources: Resource[] = [
     singular: "talk",
     title: (row) => String(row.title),
     subtitle: (row) => `${row.place} · ${row.dateLabel}`,
-    siteHref: () => "/about#talks",
+    siteHref: () => "/about",
     orderBy: { field: "sortOrder", direction: "asc" },
     reorderable: true,
     thumbnail: "photoId",

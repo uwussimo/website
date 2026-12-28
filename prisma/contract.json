@@ -133,6 +133,13 @@
                   "kind": "scalar"
                 }
               },
+              "coverId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "date": {
                 "nullable": false,
                 "type": {
@@ -188,6 +195,9 @@
               "fields": {
                 "content": {
                   "column": "content"
+                },
+                "coverId": {
+                  "column": "coverId"
                 },
                 "date": {
                   "column": "date"
@@ -805,6 +815,20 @@
           },
           "Startup": {
             "fields": {
+              "appStoreUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cofounders": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -833,6 +857,13 @@
                   "kind": "scalar"
                 }
               },
+              "instagramUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "link": {
                 "nullable": true,
                 "type": {
@@ -856,6 +887,13 @@
               },
               "name": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "playStoreUrl": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -895,11 +933,24 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "videoUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {},
             "storage": {
               "fields": {
+                "appStoreUrl": {
+                  "column": "appStoreUrl"
+                },
+                "cofounders": {
+                  "column": "cofounders"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -912,6 +963,9 @@
                 "id": {
                   "column": "id"
                 },
+                "instagramUrl": {
+                  "column": "instagramUrl"
+                },
                 "link": {
                   "column": "link"
                 },
@@ -923,6 +977,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "playStoreUrl": {
+                  "column": "playStoreUrl"
                 },
                 "role": {
                   "column": "role"
@@ -938,6 +995,9 @@
                 },
                 "users": {
                   "column": "users"
+                },
+                "videoUrl": {
+                  "column": "videoUrl"
                 }
               },
               "namespaceId": "public",
@@ -1116,6 +1176,11 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "coverId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "date": {
                   "codecId": "pg/text@1",
@@ -1586,6 +1651,16 @@
             },
             "Startup": {
               "columns": {
+                "appStoreUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "cofounders": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1610,6 +1685,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "instagramUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "link": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1629,6 +1709,11 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "playStoreUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "role": {
                   "codecId": "pg/text@1",
@@ -1658,6 +1743,11 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "videoUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -1742,7 +1832,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a25b568d808cd4c803da014b0dc128756eb2604d9591f9ae501306789b7b1c3f"
+    "storageHash": "0cfe058757fa573069e772124b9dfc4e3265cd7a2a299ca10ac885d9bb929bda"
   },
   "execution": {
     "executionHash": "4a396e50da47700d617a0ef6d49d00301e1e37841773c2796176db548de40fec",

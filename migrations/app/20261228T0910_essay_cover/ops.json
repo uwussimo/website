@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.Essay.coverId",
+    "label": "Add column \"coverId\" to \"Essay\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "coverId",
+        "table": "Essay"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"coverId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Essay",
+          "coverId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"coverId\"",
+        "sql": "ALTER TABLE \"public\".\"Essay\" ADD COLUMN \"coverId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"coverId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Essay",
+          "coverId"
+        ]
+      }
+    ]
+  }
+]

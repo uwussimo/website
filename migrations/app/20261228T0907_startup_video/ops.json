@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.Startup.videoUrl",
+    "label": "Add column \"videoUrl\" to \"Startup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "videoUrl",
+        "table": "Startup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"videoUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "videoUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"videoUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Startup\" ADD COLUMN \"videoUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"videoUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "videoUrl"
+        ]
+      }
+    ]
+  }
+]

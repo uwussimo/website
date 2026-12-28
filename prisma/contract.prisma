@@ -46,6 +46,14 @@ model Startup {
   // active | stealth | discontinued | acquired
   status      String
   link        String?
+  // store listings, shown as download buttons
+  appStoreUrl  String?
+  playStoreUrl String?
+  instagramUrl String?
+  // a short film, a path under /public or a full url
+  videoUrl     String?
+  // one co-founder per line: a name, optionally followed by a link
+  cofounders   String?
   logoId      String?
   featured    Boolean @default(false)
   sortOrder   Int     @default(0)
@@ -95,6 +103,8 @@ model Essay {
   readTime    String
   description String?
   content     String
+  // the doodle shown as the essay's thumbnail
+  coverId     String?
   published   Boolean @default(true)
 }
 

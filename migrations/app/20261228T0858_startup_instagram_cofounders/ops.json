@@ -1,0 +1,86 @@
+[
+  {
+    "id": "column.public.Startup.cofounders",
+    "label": "Add column \"cofounders\" to \"Startup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cofounders",
+        "table": "Startup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cofounders\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "cofounders"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cofounders\"",
+        "sql": "ALTER TABLE \"public\".\"Startup\" ADD COLUMN \"cofounders\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cofounders\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "cofounders"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Startup.instagramUrl",
+    "label": "Add column \"instagramUrl\" to \"Startup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "instagramUrl",
+        "table": "Startup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"instagramUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "instagramUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"instagramUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Startup\" ADD COLUMN \"instagramUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"instagramUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "instagramUrl"
+        ]
+      }
+    ]
+  }
+]

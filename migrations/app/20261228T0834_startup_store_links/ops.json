@@ -1,0 +1,86 @@
+[
+  {
+    "id": "column.public.Startup.appStoreUrl",
+    "label": "Add column \"appStoreUrl\" to \"Startup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "appStoreUrl",
+        "table": "Startup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"appStoreUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "appStoreUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"appStoreUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Startup\" ADD COLUMN \"appStoreUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"appStoreUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "appStoreUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Startup.playStoreUrl",
+    "label": "Add column \"playStoreUrl\" to \"Startup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "playStoreUrl",
+        "table": "Startup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"playStoreUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "playStoreUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"playStoreUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Startup\" ADD COLUMN \"playStoreUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"playStoreUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Startup",
+          "playStoreUrl"
+        ]
+      }
+    ]
+  }
+]

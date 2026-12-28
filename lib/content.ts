@@ -42,6 +42,7 @@ export async function getEssays() {
     "date",
     "readTime",
     "description",
+    "coverId",
   )
     .where({ published: true })
     .orderBy((e) => e.date.desc())
@@ -53,56 +54,17 @@ export async function getEssay(slug: string) {
   return await orm.Essay.where({ slug, published: true }).first();
 }
 
-export async function getTalks() {
-  return await orm.Talk.orderBy((t) => t.sortOrder.asc()).all();
-}
-
 export async function getPlaces() {
   return await orm.Place.orderBy((p) => p.sortOrder.asc()).all();
 }
-
-export async function getInstagramPosts() {
-  return await orm.InstagramPost.orderBy((p) => p.sortOrder.asc()).all();
-}
-export type InstagramPost = Awaited<
-  ReturnType<typeof getInstagramPosts>
->[number];
 
 export async function getStartup(slug: string) {
   return await orm.Startup.where({ slug }).first();
 }
 
-/** All work history, newest section first, for the about page. */
-export async function getAllExperience() {
-  return await orm.Experience.orderBy((e) => e.sortOrder.asc()).all();
-}
-
 /** The work entry that shares a startup's slug, if there is one. */
 export async function getExperienceForSlug(slug: string) {
   return await orm.Experience.where({ slug }).first();
-}
-
-export type MediaSize = { width: number; height: number };
-
-/** Pixel sizes of stored images, so tickers can keep their aspect ratio. */
-export async function getMediaSizes(
-  ids: string[],
-): Promise<Record<string, MediaSize>> {
-  if (ids.length === 0) return {};
-  const rows = await orm.Media.select("id", "width", "height")
-    .where((m) => m.id.in(ids))
-    .all();
-  return Object.fromEntries(
-    rows.map(({ id, width, height }) => [id, { width, height }]),
-  );
-}
-
-/** First polaroid per slug, used as the cover image of a startup. */
-export async function getCovers(): Promise<Record<string, string>> {
-  const photos = await getPolaroids();
-  return Object.fromEntries(
-    Object.entries(photos).map(([slug, list]) => [slug, list[0].src]),
-  );
 }
 
 /** Every settings group, with the defaults filled in for anything unset. */
@@ -118,6 +80,16 @@ export async function getSettings(): Promise<Settings> {
     };
   }
   return merged as Settings;
+}
+
+/** Life photos for the home page: instagram posts, not startup screenshots. */
+export async function getLifePhotos(): Promise<Photo[]> {
+  const posts = await orm.InstagramPost.orderBy((p) => p.sortOrder.asc()).all();
+  return posts.map(({ mediaId, caption }) => ({
+    src: mediaUrl(mediaId),
+    caption,
+    mediaId,
+  }));
 }
 
 /** Everything a photo picker can offer: every polaroid and instagram post. */
