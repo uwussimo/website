@@ -276,7 +276,7 @@
 }
 
 .animate-rise {
-  animation: rise 0.4s cubic-bezier(0.2, 0, 0, 1) forwards;
+  animation: rise 0.4s cubic-bezier(0.2, 0, 0, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 
