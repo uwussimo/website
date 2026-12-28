@@ -140,7 +140,7 @@ export default async function Home() {
           <p className="lede measure mx-auto mt-3">{fill(home.aboutText)}</p>
 
           {home.stats.length > 0 && (
-            <div className="mt-10 grid grid-cols-2 gap-y-6 sm:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-y-6 sm:grid-cols-3">
               {home.stats.map(({ value, label }) => (
                 <div key={label} className="px-2">
                   <p className="text-[28px] font-semibold tracking-[-0.04em] tabular-nums">

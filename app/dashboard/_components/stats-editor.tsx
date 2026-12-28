@@ -52,7 +52,7 @@ export function StatsEditor({
         </div>
       ))}
       <div className="flex gap-3 text-[13px] font-medium">
-        {stats.length < 4 && (
+        {stats.length < 6 && (
           <button
             type="button"
             onClick={() => setStats([...stats, { value: "", label: "" }])}
