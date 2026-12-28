@@ -13,7 +13,7 @@ import { fillPlaceholders } from "@/lib/settings";
 import { avatarSrc, socialLinks, yearsBuilding } from "@/lib/site";
 import { Photo } from "@/components/photo";
 import { Reveal } from "@/components/reveal";
-import { PERSON, absoluteUrl, pageMetadata } from "@/lib/seo";
+import { PERSON, absoluteUrl, pageMetadata, shareArt } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { SectionHeading } from "@/components/section-heading";
 import { CitiesCard } from "../_components/cities-card";
@@ -23,6 +23,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Yusuf (Mukhammadyusuf) Abdurakhimov is a founder and engineer from Tashkent. The startups, the jobs, the cities so far, and how the work gets done.",
   path: "/about",
+  image: shareArt("about", "Portrait of Yusuf Abdurakhimov in halftone dots"),
   openGraph: { type: "profile" },
 });
 

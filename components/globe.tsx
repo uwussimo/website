@@ -19,10 +19,13 @@ const LOOK = {
   mapBaseBrightness: 0.03,
 };
 
-const AUTO_SPIN = 0.003;
-// frames one leg of the route takes to draw, and how many past legs stay
-const LEG_FRAMES = 80;
+// how long one leg of the route takes to draw, and how many past legs stay
+export const FLIGHT_MS = 1700;
 const TRAIL_LEGS = 3;
+// how close the camera sits over a city, and how far it backs off to
+// cross an ocean
+const NEAR = 2;
+const FAR = 1;
 
 // the rotation that puts a longitude at the front of the globe
 const phiFor = (lng: number) => Math.PI - ((lng * Math.PI) / 180 - Math.PI / 2);
@@ -48,13 +51,18 @@ const toVec = ([lat, lng]: LatLng) => [
   Math.sin(lat * RAD),
 ];
 
+// the angle between two places, as seen from the middle of the earth
+const between = (a: LatLng, b: LatLng) => {
+  const [x1, y1, z1] = toVec(a);
+  const [x2, y2, z2] = toVec(b);
+  return Math.acos(Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2)));
+};
+
 // the point a fraction t of the way along the great circle from a to b
 const along = (a: LatLng, b: LatLng, t: number): LatLng => {
   const [x1, y1, z1] = toVec(a);
   const [x2, y2, z2] = toVec(b);
-  const angle = Math.acos(
-    Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2)),
-  );
+  const angle = between(a, b);
   if (angle < 1e-6) return b;
   const s1 = Math.sin((1 - t) * angle) / Math.sin(angle);
   const s2 = Math.sin(t * angle) / Math.sin(angle);
@@ -65,35 +73,28 @@ const along = (a: LatLng, b: LatLng, t: number): LatLng => {
 };
 
 /**
- * Dotted WebGL globe that flies a route between cities. Each time the
- * focus changes it draws the line from the last city to the new one, the
- * camera following its tip, and leaves the last few legs as a soft trail.
- * Drag it in any direction (with inertia); `onInteract` fires when someone
- * grabs it, so the caller can pause its tour.
+ * Dotted WebGL globe that flies a route between cities on its own. Each
+ * time the focus changes it draws the line from the last city to the new
+ * one, the camera backing off, following its tip and diving in to land with
+ * the city in the exact middle. The last few legs stay as a soft trail.
  */
 export function Globe({
   locations,
   focus = null,
-  onInteract,
   className,
 }: {
   /** [latitude, longitude] of each marked city */
   locations: LatLng[];
   /** index of the city the route flies to */
   focus?: number | null;
-  onInteract?: () => void;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef(focus);
-  const interactRef = useRef(onInteract);
 
   useEffect(() => {
     focusRef.current = focus;
   }, [focus]);
-  useEffect(() => {
-    interactRef.current = onInteract;
-  }, [onInteract]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -101,8 +102,7 @@ export function Globe({
 
     // cobe re-parents its canvas, so the canvas is created here, outside react
     const canvas = document.createElement("canvas");
-    canvas.style.cssText =
-      "width:100%;height:100%;cursor:grab;touch-action:pan-y";
+    canvas.style.cssText = "width:100%;height:100%";
     host.append(canvas);
 
     const reducedMotion = window.matchMedia(
@@ -113,6 +113,7 @@ export function Globe({
     const start = locations[focusRef.current ?? 0] ?? [0, 0];
     let phi = phiFor(start[1]);
     let theta = thetaFor(start[0]);
+    let zoom = NEAR;
 
     const globe = createGlobe(canvas, {
       ...LOOK,
@@ -121,6 +122,7 @@ export function Globe({
       height: size,
       phi,
       theta,
+      scale: zoom,
       diffuse: 1.1,
       mapSamples: 18000,
       markerColor: ACCENT,
@@ -135,23 +137,19 @@ export function Globe({
     // the route: legs already flown, and the one being drawn
     const trail: { from: LatLng; to: LatLng }[] = [];
     const visited = new Set<number>();
-    let leg: { from: LatLng; to: LatLng; frame: number } | null = null;
+    let leg: { from: LatLng; to: LatLng; at: number; span: number } | null =
+      null;
     let shown: number | null = null;
     let pulse = 0;
 
-    // dragging
-    let drag: { x: number; y: number } | null = null;
-    let velocity = { x: 0, y: 0 };
-    let free = false; // let go after a drag: no steering until the next city
-
-    // the cursor's place, -1..1 from the middle of the window, and the lean
-    const pointer = { x: 0, y: 0 };
-    const lean = { x: 0, y: 0 };
-
+    let last = 0;
     let frame = 0;
     let visible = true;
 
-    const render = () => {
+    const render = (now: number) => {
+      // steps are sized by time, so every screen flies at the same speed
+      const step = Math.min(50, now - last) / 16.7;
+      last = now;
       const focused = focusRef.current;
       const target = focused === null ? undefined : locations[focused];
 
@@ -164,37 +162,38 @@ export function Globe({
         const from = shown === null ? undefined : locations[shown];
         leg =
           from && target
-            ? { from, to: target, frame: reducedMotion ? LEG_FRAMES : 0 }
+            ? {
+                from,
+                to: target,
+                at: reducedMotion ? now - FLIGHT_MS : now,
+                span: between(from, target),
+              }
             : null;
         if (shown !== null) visited.add(shown);
         shown = focused;
-        free = false;
         pulse = 0;
       }
 
       // draw the leg a little further
-      let head: LatLng | undefined = target;
-      if (leg) {
-        if (leg.frame < LEG_FRAMES) leg.frame += 1;
-        const t = ease(leg.frame / LEG_FRAMES);
-        head = along(leg.from, leg.to, t);
-      }
-      const flying = Boolean(leg && leg.frame < LEG_FRAMES);
+      const progress = leg ? Math.min(1, (now - leg.at) / FLIGHT_MS) : 1;
+      const flying = progress < 1;
+      const head =
+        leg && flying ? along(leg.from, leg.to, ease(progress)) : target;
 
-      // camera: follow the tip of the line, else the city; drag wins
-      if (drag === null) {
-        if (head && !free) {
-          const k = reducedMotion ? 1 : flying ? 0.09 : 0.06;
-          phi += turn(phi, phiFor(head[1])) * k;
-          theta += (thetaFor(head[0]) - theta) * k;
-        } else {
-          phi += velocity.x + (reducedMotion || free ? 0 : AUTO_SPIN);
-          theta = Math.max(-0.8, Math.min(1, theta + velocity.y));
-        }
-        velocity = { x: velocity.x * 0.93, y: velocity.y * 0.93 };
+      // follow the tip of the line, backing off on long legs
+      const height = leg ? Math.min(1, leg.span / 0.9) : 0;
+      const wanted =
+        flying && progress < 0.6 ? NEAR + (FAR - NEAR) * height : NEAR;
+      const follow = reducedMotion ? 1 : 1 - Math.pow(0.88, step);
+      const dolly = reducedMotion ? 1 : 1 - Math.pow(0.95, step);
+      if (head) {
+        phi += turn(phi, phiFor(head[1])) * follow;
+        theta += (thetaFor(head[0]) - theta) * follow;
       }
+      zoom += (wanted - zoom) * dolly;
 
-      pulse += reducedMotion ? 0 : 0.07;
+      // markers keep their size on screen however close the camera is
+      pulse += reducedMotion ? 0 : 0.07 * step;
       globe.update({
         arcs: [
           ...trail.map((l) => ({ ...l, color: TRAIL })),
@@ -204,58 +203,21 @@ export function Globe({
           ...locations.map((location, i) => ({
             location,
             size:
-              i === focused && !flying ? 0.07 + Math.sin(pulse) * 0.014 : 0.035,
+              (i === focused && !flying
+                ? 0.075 + Math.sin(pulse) * 0.012
+                : 0.04) / zoom,
             color: i === focused || visited.has(i) ? ACCENT : IDLE,
           })),
           // the tip of the line, while it flies
           ...(flying && head
-            ? [{ location: head, size: 0.05, color: ACCENT }]
+            ? [{ location: head, size: 0.055 / zoom, color: ACCENT }]
             : []),
         ],
       });
 
-      lean.x += (pointer.x - lean.x) * 0.08;
-      lean.y += (pointer.y - lean.y) * 0.08;
-      globe.update({
-        phi: phi + lean.x * 0.25,
-        theta: theta + lean.y * 0.08,
-      });
+      globe.update({ phi, theta, scale: zoom });
       if (visible) frame = requestAnimationFrame(render);
     };
-
-    const onPointerDown = (e: PointerEvent) => {
-      drag = { x: e.clientX, y: e.clientY };
-      velocity = { x: 0, y: 0 };
-      free = true;
-      interactRef.current?.();
-      canvas.setPointerCapture(e.pointerId);
-      canvas.style.cursor = "grabbing";
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (drag === null) return;
-      velocity = {
-        x: (e.clientX - drag.x) * 0.006,
-        y: (e.clientY - drag.y) * 0.004,
-      };
-      phi += velocity.x;
-      theta = Math.max(-0.8, Math.min(1, theta + velocity.y));
-      drag = { x: e.clientX, y: e.clientY };
-    };
-    const onPointerUp = () => {
-      drag = null;
-      canvas.style.cursor = "grab";
-    };
-    const onWindowPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || reducedMotion) return;
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-
-    canvas.addEventListener("pointerdown", onPointerDown);
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerup", onPointerUp);
-    canvas.addEventListener("pointercancel", onPointerUp);
-    window.addEventListener("pointermove", onWindowPointerMove);
 
     const resizeObserver = new ResizeObserver(() => {
       if (host.offsetWidth === size) return;
@@ -278,7 +240,6 @@ export function Globe({
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       viewObserver.disconnect();
-      window.removeEventListener("pointermove", onWindowPointerMove);
       globe.destroy();
       host.replaceChildren();
     };

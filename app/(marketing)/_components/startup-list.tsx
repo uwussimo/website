@@ -49,7 +49,7 @@ export function StartupList({ startups }: { startups: Startup[] }) {
           </button>
         ))}
       </div>
-      <div className="mt-12 grid gap-x-10 sm:grid-cols-2">
+      <div className="mt-12 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
         {shown.map((startup, i) => (
           <Reveal key={startup.id} delay={(i % 2) * 40}>
             <StartupCard startup={startup} />

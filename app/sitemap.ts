@@ -22,6 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     { url: `${SITE_URL}/startups`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
+    {
+      url: `${SITE_URL}/consulting`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     ...essays.map((essay) => ({
       url: `${SITE_URL}/essays/${essay.slug}`,
       lastModified: isoDate(essay.date),

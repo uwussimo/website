@@ -25,6 +25,7 @@ import {
   breadcrumbJsonLd,
   pageMetadata,
   pressJsonLd,
+  shareArt,
 } from "@/lib/seo";
 import { clip, sentenceCase, startupTitle } from "@/lib/seo-text";
 import { parsePress } from "@/lib/press";
@@ -47,12 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: startupTitle(startup),
     description: clip(sentenceCase(startup.description)),
     path: `/startups/${startup.slug}`,
-    image: {
-      url: `/og/${startup.slug}`,
-      width: 1200,
-      height: 630,
-      alt: startup.name,
-    },
+    image: shareArt(startup.slug, startup.name),
   });
 }
 

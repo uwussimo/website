@@ -38,6 +38,7 @@ export async function llmsText({ full }: { full: boolean }) {
     `- [About](${SITE_URL}/about): background, the cities lived in, and links`,
     `- [Startups](${SITE_URL}/startups): every startup founded or built, with status`,
     `- [Essays](${SITE_URL}/essays): all essays, newest first`,
+    `- [Startup consulting](${SITE_URL}/consulting): book a one-on-one call about an idea, first version, first users or team`,
     `- [RSS](${SITE_URL}/rss.xml): the essays as a feed`,
     "",
     "## Startups",

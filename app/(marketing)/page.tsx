@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon, TelegramIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import {
   getEssays,
   getLifePhotos,
@@ -15,6 +15,8 @@ import { fillPlaceholders } from "@/lib/settings";
 import { avatarSrc, yearsBuilding } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { Reveal } from "@/components/reveal";
+import { GradientBackground } from "@/components/ui/paper-design-shader-background";
+import { OverscrollColor } from "@/components/overscroll-color";
 import { SectionHeading } from "@/components/section-heading";
 import { EssayCard } from "./_components/essay-card";
 import { Ticker } from "@/components/ticker";
@@ -59,59 +61,71 @@ export default async function Home() {
   return (
     <main>
       {/* hero */}
-      <section className="container-site flex flex-col items-center pb-16 pt-20 text-center sm:pt-28">
-        <span className="tag animate-rise">
-          <span className="size-2 rounded-full bg-[#22c55e]" />
-          {home.badge}
-        </span>
-        <h1
-          className="h-display title-wide animate-rise mt-6 text-balance"
-          style={delay(50)}
-        >
-          {home.title}
-        </h1>
-        <p
-          className="lede measure animate-rise mt-6 text-pretty"
-          style={delay(100)}
-        >
-          {home.subtitle}
-        </p>
-        <div
-          className="animate-rise mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
-          style={delay(150)}
-        >
-          <a
-            href={profile.chatUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary"
-          >
-            <HugeiconsIcon icon={TelegramIcon} className="size-4" />
-            {home.primaryLabel}
-          </a>
-          <Link href="/essays" className="btn-secondary">
-            {home.secondaryLabel}
-          </Link>
+      <section
+        data-navbar="dark"
+        className="relative isolate flex text-white min-h-[calc(100svh-70px)] flex-col justify-center"
+      >
+        {/* black from the very top of the window, behind the navbar */}
+        <GradientBackground className="-top-20 bg-black" />
+        <div className="absolute inset-x-0 top-1/2 -z-10">
+          <OverscrollColor color="#000000" track />
         </div>
-        <div className="container-narrow animate-rise mt-12" style={delay(200)}>
-          <Ticker duration={30} gap={28} fade={20}>
-            {startups.map((startup) => (
-              <Link
-                key={startup.id}
-                href={`/startups/${startup.slug}`}
-                className="group flex items-center gap-2.5"
-              >
-                <StartupLogo
-                  startup={startup}
-                  size={36}
-                  className="transition-transform duration-200 group-hover:scale-[1.08]"
-                />
-                <span className="whitespace-nowrap text-[14px] font-medium tracking-[-0.02em] text-foreground/60 transition-colors group-hover:text-foreground">
-                  {startup.name}
-                </span>
-              </Link>
-            ))}
-          </Ticker>
+        <div className="container-site flex flex-col items-center py-16 text-center">
+          <span className="tag animate-rise bg-white/12 text-white">
+            <span className="size-2 rounded-full bg-[#22c55e]" />
+            {home.badge}
+          </span>
+          <h1
+            className="h-display title-wide animate-rise mt-6 text-balance text-white"
+            style={delay(50)}
+          >
+            {home.title}
+          </h1>
+          <p
+            className="lede measure animate-rise mt-6 text-pretty text-white/75"
+            style={delay(100)}
+          >
+            {home.subtitle}
+          </p>
+          <div
+            className="animate-rise mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
+            style={delay(150)}
+          >
+            <Link
+              href="/consulting"
+              className="btn-primary bg-white text-black"
+            >
+              Book a call
+            </Link>
+            <Link
+              href="/essays"
+              className="btn-secondary bg-white/12 text-white hover:bg-white/20"
+            >
+              {home.secondaryLabel}
+            </Link>
+          </div>
+          <div
+            className="container-narrow animate-rise mt-12"
+            style={delay(200)}
+          >
+            <Ticker duration={30} gap={28} fade={20}>
+              {startups.map((startup) => (
+                <Link
+                  key={startup.id}
+                  href={`/startups/${startup.slug}`}
+                  aria-label={startup.name}
+                  title={startup.name}
+                  className="group block"
+                >
+                  <StartupLogo
+                    startup={startup}
+                    size={52}
+                    className="transition-transform duration-200 group-hover:scale-[1.08]"
+                  />
+                </Link>
+              ))}
+            </Ticker>
+          </div>
         </div>
       </section>
 
@@ -119,7 +133,7 @@ export default async function Home() {
       {featured.length > 0 && (
         <section className="container-site mt-32">
           <SectionHeading tag="Selected startups" title={home.startupsTitle} />
-          <div className="mt-14 grid gap-x-10 sm:grid-cols-2">
+          <div className="mt-14 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
             {featured.map((startup, i) => (
               <Reveal key={startup.id} delay={(i % 2) * 40}>
                 <StartupCard startup={startup} />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getStartups } from "@/lib/content";
-import { collectionJsonLd, pageMetadata } from "@/lib/seo";
+import { collectionJsonLd, pageMetadata, shareArt } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { SectionHeading } from "@/components/section-heading";
 import { StartupList } from "../_components/startup-list";
@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Every startup Yusuf Abdurakhimov has founded, built or advised, from Oqim and foyda to 42 and KHM.app: what each does and where it got to.",
   path: "/startups",
+  image: shareArt("startups", "The app icons of every startup"),
 });
 
 export default async function Startups() {

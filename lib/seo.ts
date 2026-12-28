@@ -26,6 +26,14 @@ const fullTitle = (title: string) =>
     ? title
     : `${title} · ${AUTHOR}`;
 
+/** A drawn picture from /og; raise the version when the drawings change. */
+export const shareArt = (name: string, alt: string) => ({
+  url: `/og/${name}?v=2`,
+  width: 1200,
+  height: 630,
+  alt,
+});
+
 /**
  * Everything a page tells search engines and link previews about itself.
  * Every page needs its own: next merges metadata shallowly, so a page that
@@ -35,7 +43,7 @@ export const pageMetadata = ({
   title,
   description,
   path,
-  image = { url: "/og/site", width: 1200, height: 630, alt: AUTHOR },
+  image = shareArt("site", AUTHOR),
   openGraph,
 }: {
   title: string;

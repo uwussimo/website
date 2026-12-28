@@ -60,8 +60,10 @@ export interface HalftoneWordmarkFooterProps {
   dotGap?: number;
   /** How far the pointer pushes, in CSS px. Defaults to 80. */
   radius?: number;
-  /** How much of the word's cap height hangs below the bottom edge, 0–0.6. Defaults to 0.2. */
+  /** How much of the word's cap height hangs below the bottom edge, up to 0.6; negative lifts it clear. Defaults to 0.2. */
   crop?: number;
+  /** Widest the word may be, in CSS px. Defaults to the full width. */
+  maxWordWidth?: number;
   /** Print grain over everything, 0–1. Defaults to 0.5. */
   grain?: number;
   /** Pointer and click response. Defaults to true. */
@@ -195,7 +197,9 @@ const HWF_CSS = `
   font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
 }
 .hwf-brand strong { display: block; font-weight: 500; }
+.hwf-brand { display: flex; flex-direction: column; align-items: flex-start; }
 .hwf-brand span { opacity: .45; }
+.hwf-up { margin-top: auto; }
 .hwf-col h3 { margin: 0; font: inherit; opacity: .4; font-weight: 500; }
 .hwf-col ul { list-style: none; margin: 0; padding: 0; }
 .hwf-col li > span { opacity: .78; }
@@ -207,27 +211,21 @@ const HWF_CSS = `
 }
 .hwf-col a:hover, .hwf-up:hover { opacity: 1; background-size: 100% 1px; }
 .hwf-col a:focus-visible, .hwf-up:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
-.hwf-rule {
-  position: relative; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: 16px;
-  margin: clamp(18px, 2.6vw, 30px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
-  border-top: 0.5px solid color-mix(in srgb, var(--hwf-ink) 16%, transparent);
-  font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
-}
 .hwf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hwf-plain .hwf-top, .hwf-plain .hwf-rule {
-  font-family: inherit; font-size: 14px; letter-spacing: -0.01em; text-transform: none; line-height: 1.9;
+.hwf-plain .hwf-top {
+  font-family: inherit; font-size: 14px; letter-spacing: -0.01em; text-transform: none; line-height: 1.7;
 }
 .hwf-plain .hwf-col h3 { font-size: 12px; }
-.hwf-plain .hwf-top, .hwf-plain .hwf-rule {
+.hwf-plain .hwf-top {
   max-width: 808px; box-sizing: border-box; margin-left: auto; margin-right: auto;
   padding-left: 24px; padding-right: 24px;
 }
-.hwf-plain .hwf-top { padding-top: 56px; }
-.hwf-plain .hwf-rule { margin-top: 28px; padding-top: 16px; border-top: 0; }
+.hwf-plain .hwf-top { padding-top: 40px; }
 .hwf-plain .hwf-brand strong { font-weight: 600; }
 @media (max-width: 720px) {
   .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 18px; }
-  .hwf-brand { grid-column: 1 / -1; }
+  .hwf-brand { grid-column: 1 / -1; position: relative; }
+  .hwf-up { position: absolute; top: 0; right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
@@ -245,6 +243,7 @@ export default function HalftoneWordmarkFooter({
   dotGap = 6,
   radius = 80,
   crop = 0.2,
+  maxWordWidth = Infinity,
   grain = 0.5,
   interactive = true,
   fontFamily = SANS_STACK,
@@ -264,6 +263,7 @@ export default function HalftoneWordmarkFooter({
     dotGap,
     radius,
     crop,
+    maxWordWidth,
     grain,
     interactive,
     fontFamily,
@@ -277,6 +277,7 @@ export default function HalftoneWordmarkFooter({
       dotGap,
       radius,
       crop,
+      maxWordWidth,
       grain,
       interactive,
       fontFamily,
@@ -288,6 +289,7 @@ export default function HalftoneWordmarkFooter({
     wordmark,
     dotGap,
     crop,
+    maxWordWidth,
     grain,
     fontFamily,
     fontWeight,
@@ -346,11 +348,15 @@ export default function HalftoneWordmarkFooter({
       const face = o.fontWeight + " 100px " + family;
       m.font = face;
       const word = o.wordmark || " ";
-      const fit = hwfFitSize(m.measureText(word).width, w * 1.02);
+      const fit = hwfFitSize(
+        m.measureText(word).width,
+        // level with the links, which sit 24px in from the edges
+        Math.min(w - 48, o.maxWordWidth),
+      );
       m.font = o.fontWeight + " " + fit + "px " + family;
       const box = m.measureText(word);
       const cap = box.actualBoundingBoxAscent || fit * 0.72;
-      const c = Math.max(0, Math.min(0.6, o.crop));
+      const c = Math.max(-0.6, Math.min(0.6, o.crop));
       m.fillStyle = "#000";
       m.textBaseline = "alphabetic";
       m.fillText(word, (w - box.width) / 2, h + cap * c);
@@ -583,6 +589,11 @@ export default function HalftoneWordmarkFooter({
         <div className="hwf-brand">
           <strong>{label}</strong>
           <span>{meta}</span>
+          {backToTop ? (
+            <button type="button" className="hwf-up" onClick={toTop}>
+              Back to top ↑
+            </button>
+          ) : null}
         </div>
         {columns.map((col) => (
           <nav className="hwf-col" key={col.title} aria-label={col.title}>
@@ -607,13 +618,6 @@ export default function HalftoneWordmarkFooter({
             </ul>
           </nav>
         ))}
-      </div>
-      <div className="hwf-rule">
-        {backToTop ? (
-          <button type="button" className="hwf-up" onClick={toTop}>
-            Back to top ↑
-          </button>
-        ) : null}
       </div>
     </footer>
   );

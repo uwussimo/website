@@ -1,77 +1,66 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Globe } from "@/components/globe";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { DotText } from "@/components/dot-text";
+import { FLIGHT_MS, Globe } from "@/components/globe";
 
 type City = { name: string; latitude: number; longitude: number };
 
-const STOP_MS = 2600;
-// how long the tour waits after someone drags the globe or picks a city
-const PAUSE_MS = 6000;
+const STOP_MS = 3800;
 
-/** The globe flies a route through every city in turn; tap a city or drag the globe to take over. */
+/** A film with nothing to press: the globe flies from city to city, and each name is printed in dots as it lands. */
 export function CitiesCard({ cities }: { cities: City[] }) {
   const [active, setActive] = useState(0);
   const [locations] = useState<[number, number][]>(() =>
     cities.map((c) => [c.latitude, c.longitude]),
   );
 
-  // bumped on every interaction, which restarts the tour after a pause
-  const [held, setHeld] = useState(0);
-  const hold = useCallback(() => setHeld((n) => n + 1), []);
-
   useEffect(() => {
     if (cities.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let id: ReturnType<typeof setInterval> | undefined;
-    const wait = setTimeout(
-      () => {
-        id = setInterval(
-          () => setActive((i) => (i + 1) % cities.length),
-          STOP_MS,
-        );
-      },
-      held ? PAUSE_MS : STOP_MS,
+    const id = setInterval(
+      () => setActive((i) => (i + 1) % cities.length),
+      STOP_MS,
     );
-    return () => {
-      clearTimeout(wait);
-      clearInterval(id);
-    };
-  }, [cities.length, held]);
+    return () => clearInterval(id);
+  }, [cities.length]);
 
+  if (!cities.length) return null;
   return (
     <div className="flex flex-col items-center text-center">
-      <Globe
-        locations={locations}
-        focus={active}
-        onInteract={hold}
-        className="aspect-square w-full max-w-[360px]"
-      />
-      <h2 className="mt-6 text-[22px] font-semibold tracking-[-0.03em]">
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em]">
         Cities so far
       </h2>
-      <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-        {cities.map((c, i) => (
-          <button
-            key={c.name}
-            type="button"
-            onClick={() => {
-              setActive(i);
-              hold();
-            }}
-            aria-pressed={i === active}
-            className={cn(
-              "rounded-full px-3 py-1.5 text-[14px] font-medium tracking-[-0.01em] transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.2,0,0,1)] active:scale-95",
-              i === active
-                ? "bg-[#0a84ff] text-white"
-                : "bg-surface-strong text-foreground/60 hover:text-foreground",
-            )}
-          >
-            {c.name}
-          </button>
-        ))}
+      <div className="pointer-events-none relative w-full max-w-[460px]">
+        <Globe
+          locations={locations}
+          focus={active}
+          className="aspect-square w-full [mask-image:radial-gradient(closest-side,#000_70%,transparent)]"
+        />
+        {/* the camera always lands with the city in the middle */}
+        <span
+          key={active}
+          aria-hidden
+          className="absolute left-1/2 top-1/2 motion-reduce:hidden"
+        >
+          {[0, 260].map((late) => (
+            <span
+              key={late}
+              className="absolute -left-12 -top-12 size-24 animate-land rounded-full border-2 border-[#0a84ff] opacity-0"
+              style={{ animationDelay: `${FLIGHT_MS + late}ms` }}
+            />
+          ))}
+        </span>
       </div>
+      <DotText
+        text={cities[active].name}
+        delay={350}
+        className="pointer-events-none -mt-4 h-[72px] w-full sm:h-[104px] motion-reduce:hidden"
+      />
+      {/* for screen readers, and for anyone who has motion turned off */}
+      <p className="sr-only motion-reduce:not-sr-only">
+        {cities.map((c) => c.name).join(", ")}
+      </p>
     </div>
   );
 }

@@ -23,7 +23,6 @@ export const settingDefaults = {
     title: "Building products that people love",
     subtitle:
       "Sharing lessons from the startups I've founded and built, so you don't have to make the same mistakes.",
-    primaryLabel: "Say hi",
     secondaryLabel: "Read essays",
     strip: [] as StripPhoto[],
     startupsTitle: "Built on speed, finished with care.",

@@ -11,6 +11,9 @@ import { mediaUrl } from "@/lib/media-url";
  * The startup's logo as an app icon: an uploaded one, else the site's
  * apple-touch-icon, else its favicon, else a letter. The image fills the rounded square, the way the App Store shows them.
  */
+// logos drawn with a pale rim round the edge, enlarged a little to crop it
+const RIMMED = new Set(["OQIM.app"]);
+
 export function StartupLogo({
   startup,
   src,
@@ -37,7 +40,7 @@ export function StartupLogo({
 
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-[22.5%] bg-surface-strong shadow-[0_2px_8px_rgb(0_0_0/0.08)] ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-[22.5%] ${logo ? "" : "bg-surface-strong"} shadow-[0_2px_8px_rgb(0_0_0/0.08)] ${className}`}
       style={{ width: size, height: size }}
     >
       {logo ? (
@@ -46,7 +49,7 @@ export function StartupLogo({
           alt={name}
           fill
           sizes={`${size}px`}
-          className="object-cover"
+          className={`object-cover ${RIMMED.has(name) ? "scale-[1.1]" : ""}`}
         />
       ) : iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

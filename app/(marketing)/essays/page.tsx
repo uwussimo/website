@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getEssays } from "@/lib/content";
 import { mediaUrl } from "@/lib/media-url";
-import { collectionJsonLd, pageMetadata } from "@/lib/seo";
+import { collectionJsonLd, pageMetadata, shareArt } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
@@ -12,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Essays by Yusuf Abdurakhimov on shipping products, building startup teams, sales, and the long road from Tashkent to the Bay Area.",
   path: "/essays",
+  image: shareArt("essays", "A wall of essay doodles"),
 });
 
 export default async function Essays() {

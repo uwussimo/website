@@ -23,7 +23,7 @@ export function CtaSection({
   const now = work.filter((item) => item.endDate === "present");
 
   return (
-    <section className="container-site mt-32 grid gap-10 lg:grid-cols-2 lg:gap-16">
+    <section className="container-site mt-32 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
       <Reveal>
         <h2 className="h-section">{home.ctaTitle}</h2>
         <p className="lede measure mt-6">{home.ctaText}</p>

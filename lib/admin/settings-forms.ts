@@ -42,14 +42,6 @@ export const settingsPages: SettingsPage[] = [
       },
       {
         section: "Hero",
-        name: "primaryLabel",
-        label: "Primary button",
-        type: "text",
-        required: true,
-        help: "Opens the chat link from Site settings.",
-      },
-      {
-        section: "Hero",
         name: "secondaryLabel",
         label: "Secondary button",
         type: "text",
@@ -202,7 +194,7 @@ export const settingsPages: SettingsPage[] = [
         label: "Chat link",
         type: "url",
         required: true,
-        help: "Where “Let's chat” and “Say hi” go.",
+        help: "Where the chat button at the end of the home page goes.",
       },
       { section: "Links", name: "instagram", label: "Instagram", type: "url" },
       { section: "Links", name: "github", label: "GitHub", type: "url" },
