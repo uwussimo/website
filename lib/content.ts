@@ -1,6 +1,7 @@
 // Everything the public pages read from the database. Pages are rendered
 // ahead of time and refreshed when the dashboard saves a change.
 
+import { similarSlugs } from "@/lib/similar";
 import { db } from "@/prisma/db";
 import { mediaUrl } from "./media-url";
 import { settingDefaults, type SettingGroup, type Settings } from "./settings";
@@ -52,6 +53,19 @@ export type EssayMeta = Awaited<ReturnType<typeof getEssays>>[number];
 
 export async function getEssay(slug: string) {
   return await orm.Essay.where({ slug, published: true }).first();
+}
+
+/** The published essays closest in subject to one of them. */
+export async function getSimilarEssays(slug: string) {
+  const [essays, texts] = await Promise.all([
+    getEssays(),
+    orm.Essay.select("slug", "title", "description", "content")
+      .where({ published: true })
+      .all(),
+  ]);
+  return similarSlugs(slug, texts).flatMap(
+    (s) => essays.find((e) => e.slug === s) ?? [],
+  );
 }
 
 export async function getPlaces() {

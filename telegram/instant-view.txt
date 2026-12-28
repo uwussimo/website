@@ -12,6 +12,7 @@ author_url: //meta[@property="article:author"]/@content
 published_date: $@
 
 site_name: "usufdev"
+channel: "@tenxstartuper"
 description: //meta[@property="og:description"]/@content
 image_url: //meta[@property="og:image"]/@content
 
@@ -22,3 +23,7 @@ body: //article/div[has-class("essay-body")]
 
 # markdown puts images in their own paragraph; telegram wants a figure
 <figure>: $body//p[.//img][not(normalize-space(.))]
+
+# similar essays, as telegram's related articles block at the end
+<related>: //section[@id="similar-essays"]
+@append_to($body): $@

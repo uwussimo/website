@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/json-ld";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import type { Metadata } from "next";
-import { getEssay, getEssays } from "@/lib/content";
+import { getEssay, getEssays, getSimilarEssays } from "@/lib/content";
+import { EssayCard } from "../../_components/essay-card";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -57,6 +58,7 @@ export default async function Essay({ params }: Props) {
   const { slug } = await params;
   const post = await getEssay(slug);
   if (!post) notFound();
+  const similar = await getSimilarEssays(slug);
 
   const words = post.content.split(/\s+/).filter(Boolean).length;
 
@@ -127,6 +129,22 @@ export default async function Essay({ params }: Props) {
           </ReactMarkdown>
         </div>
       </article>
+
+      {/* telegram's instant view reads this section by its id */}
+      {similar.length > 0 && (
+        <section id="similar-essays" className="mt-20">
+          <h2 className="text-center text-[22px] font-semibold tracking-[-0.03em]">
+            Similar essays
+          </h2>
+          <div className="mt-6 grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3">
+            {similar.map((essay) => (
+              <div key={essay.slug} className="max-sm:last:hidden">
+                <EssayCard essay={essay} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
