@@ -54,6 +54,8 @@ model Startup {
   videoUrl     String?
   // one co-founder per line: a name, optionally followed by a link
   cofounders   String?
+  // one article per line: Title | link | image | outlet | date
+  press        String?
   logoId      String?
   featured    Boolean @default(false)
   sortOrder   Int     @default(0)

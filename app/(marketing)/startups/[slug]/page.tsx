@@ -106,6 +106,19 @@ export default async function StartupPage({ params }: Props) {
         url,
       };
     });
+  // one article per line: "Title | link | image | outlet | date"
+  const press = (startup.press ?? "")
+    .split("\n")
+    .map((line) => line.split("|").map((x) => x.trim()))
+    .filter(([title, url]) => title && url?.startsWith("http"))
+    .map(([title, url, image, outlet, date]) => ({
+      title,
+      url,
+      image: image || undefined,
+      outlet: outlet || new URL(url).hostname.replace(/^www\./, ""),
+      date: date || undefined,
+    }));
+
   // you're added first, unless the list already has you in it
   const me = settings.profile.name.toLowerCase();
   const team = members.some((m) => m.name.toLowerCase() === me)
@@ -425,6 +438,61 @@ export default async function StartupPage({ params }: Props) {
                   </li>
                 );
               })}
+            </ul>
+          </section>
+        )}
+
+        {/* press */}
+        {press.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-[22px] font-semibold tracking-[-0.03em]">
+              Press
+            </h2>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+              {press.map((article) => (
+                <li key={article.url}>
+                  <a
+                    href={article.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block h-full rounded-2xl bg-surface p-2 transition-[background-color,transform] duration-200 hover:bg-surface-strong active:scale-[0.98]"
+                  >
+                    {article.image && (
+                      <div className="overflow-hidden rounded-xl">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={article.image}
+                          alt=""
+                          loading="lazy"
+                          className="aspect-[16/9] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                    )}
+                    <div className="px-2 pt-3 pb-2">
+                      <p className="meta text-[12px]">
+                        {article.outlet}
+                        {article.date && (
+                          <>
+                            {" · "}
+                            <time dateTime={article.date}>
+                              {new Date(
+                                `${article.date}T00:00:00Z`,
+                              ).toLocaleDateString("en-US", {
+                                month: "short",
+                                year: "numeric",
+                                timeZone: "UTC",
+                              })}
+                            </time>
+                          </>
+                        )}
+                      </p>
+                      <p className="mt-1 line-clamp-3 text-[15px] font-medium leading-snug tracking-[-0.01em]">
+                        {article.title}
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              ))}
             </ul>
           </section>
         )}

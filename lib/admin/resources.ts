@@ -170,6 +170,13 @@ export const resources: Resource[] = [
       },
       {
         section: "Basics",
+        name: "press",
+        label: "Press",
+        type: "textarea",
+        help: "One article per line: Title | link | image url | outlet | date (YYYY-MM-DD). Title and link are required.",
+      },
+      {
+        section: "Basics",
         name: "logoId",
         label: "Logo",
         type: "image",

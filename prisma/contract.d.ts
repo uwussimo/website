@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0cfe058757fa573069e772124b9dfc4e3265cd7a2a299ca10ac885d9bb929bda'>;
+  StorageHashBase<'e1279892abda5efa1dc812b0e6a761c67ba5b1d863ee8da41f6ec87fea6b155d'>;
 export type ExecutionHash =
   ExecutionHashBase<'4a396e50da47700d617a0ef6d49d00301e1e37841773c2796176db548de40fec'>;
 export type ProfileHash =
@@ -347,6 +347,7 @@ export type FieldOutputTypes = {
       readonly mrr: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly playStoreUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly press: CodecTypes['pg/text@1']['output'] | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly sortOrder: CodecTypes['pg/int4@1']['output'];
@@ -466,6 +467,7 @@ export type FieldInputTypes = {
       readonly mrr: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly playStoreUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly press: CodecTypes['pg/text@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly sortOrder: CodecTypes['pg/int4@1']['input'];
@@ -585,6 +587,7 @@ export type StorageColumnTypes = {
       readonly mrr: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly playStoreUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly press: CodecTypes['pg/text@1']['output'] | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly sortOrder: CodecTypes['pg/int4@1']['output'];
@@ -704,6 +707,7 @@ export type StorageColumnInputTypes = {
       readonly mrr: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly playStoreUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly press: CodecTypes['pg/text@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly sortOrder: CodecTypes['pg/int4@1']['input'];
@@ -832,6 +836,7 @@ export namespace Models {
     mrr: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
     playStoreUrl: CodecTypes['pg/text@1']['output'] | null;
+    press: CodecTypes['pg/text@1']['output'] | null;
     role: CodecTypes['pg/text@1']['output'];
     slug: CodecTypes['pg/text@1']['output'];
     sortOrder: CodecTypes['pg/int4@1']['output'];
@@ -1408,6 +1413,11 @@ type ContractBase = Omit<
                   readonly nullable: false;
                 };
                 readonly playStoreUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly press: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -2037,6 +2047,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly press: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2079,6 +2093,7 @@ type ContractBase = Omit<
                 readonly mrr: { readonly column: 'mrr' };
                 readonly name: { readonly column: 'name' };
                 readonly playStoreUrl: { readonly column: 'playStoreUrl' };
+                readonly press: { readonly column: 'press' };
                 readonly role: { readonly column: 'role' };
                 readonly slug: { readonly column: 'slug' };
                 readonly sortOrder: { readonly column: 'sortOrder' };
