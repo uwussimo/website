@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { TopLoader } from "@/components/providers/top-loader";
 import { UmamiAnalytics } from "@/components/providers/umami";
 
@@ -17,10 +18,53 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Yusuf Abdurakhimov: founder and engineer from Tashkent. Startups I've founded and built, and essays on product, shipping and startups.";
+
 export const metadata: Metadata = {
-  title: "usufdev — building products that people love",
-  description:
-    "Builder & engineer sharing lessons from startups I've founded & built. From Uzbekistan to United States.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Yusuf Abdurakhimov · building products that people love",
+    template: "%s · Yusuf Abdurakhimov",
+  },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: "Yusuf Abdurakhimov", url: SITE_URL }],
+  creator: "Yusuf Abdurakhimov",
+  keywords: [
+    "Yusuf Abdurakhimov",
+    "usufdev",
+    "startups",
+    "founder",
+    "software engineer",
+    "Uzbekistan",
+    "Tashkent",
+    "Oqim",
+    "essays",
+  ],
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/rss.xml", title: "Essays" }] },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    url: "/",
+    title: "Yusuf Abdurakhimov · building products that people love",
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@uwussimo",
+    title: "Yusuf Abdurakhimov · building products that people love",
+    description: DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
 };
 
 export const viewport: Viewport = {
