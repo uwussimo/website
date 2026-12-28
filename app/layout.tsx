@@ -24,7 +24,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Yusuf Abdurakhimov · building products that people love",
+    default: "Yusuf Abdurakhimov: founder & engineer",
     template: "%s · Yusuf Abdurakhimov",
   },
   description: DESCRIPTION,
@@ -42,24 +42,6 @@ export const metadata: Metadata = {
     "Oqim",
     "essays",
   ],
-  alternates: {
-    canonical: "/",
-    types: { "application/rss+xml": [{ url: "/rss.xml", title: "Essays" }] },
-  },
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "en_US",
-    url: "/",
-    title: "Yusuf Abdurakhimov · building products that people love",
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: "summary_large_image",
-    creator: "@uwussimo",
-    title: "Yusuf Abdurakhimov · building products that people love",
-    description: DESCRIPTION,
-  },
   robots: {
     index: true,
     follow: true,

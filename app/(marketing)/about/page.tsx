@@ -13,20 +13,18 @@ import { fillPlaceholders } from "@/lib/settings";
 import { avatarSrc, socialLinks, yearsBuilding } from "@/lib/site";
 import { Photo } from "@/components/photo";
 import { Reveal } from "@/components/reveal";
+import { PERSON, absoluteUrl, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 import { SectionHeading } from "@/components/section-heading";
 import { CitiesCard } from "../_components/cities-card";
 
-export const metadata: Metadata = {
-  title: "About me",
+export const metadata: Metadata = pageMetadata({
+  title: "About Yusuf Abdurakhimov, founder & engineer",
   description:
-    "Builder and engineer from Tashkent. The startups, the jobs, the cities and the lessons behind them.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    type: "profile",
-    url: "/about",
-    title: "About Yusuf Abdurakhimov",
-  },
-};
+    "Yusuf (Mukhammadyusuf) Abdurakhimov is a founder and engineer from Tashkent. The startups, the jobs, the cities so far, and how the work gets done.",
+  path: "/about",
+  openGraph: { type: "profile" },
+});
 
 const SOCIAL_ICONS = {
   GitHub: GithubIcon,
@@ -55,6 +53,13 @@ export default async function About() {
   });
   return (
     <main className="container-site pt-16 sm:pt-24">
+      <JsonLd
+        data={{
+          "@type": "ProfilePage",
+          url: absoluteUrl("/about"),
+          mainEntity: PERSON,
+        }}
+      />
       <SectionHeading
         as="h1"
         tag="About me"

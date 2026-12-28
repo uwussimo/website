@@ -1,21 +1,29 @@
 import type { Metadata } from "next";
 import { getStartups } from "@/lib/content";
+import { collectionJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 import { SectionHeading } from "@/components/section-heading";
 import { StartupList } from "../_components/startup-list";
 
-export const metadata: Metadata = {
-  title: "Startups",
+export const metadata: Metadata = pageMetadata({
+  title: "Startups founded and built",
   description:
-    "Startups I've founded, built and advised: what they do, where they got to, and where they are now.",
-  alternates: { canonical: "/startups" },
-  openGraph: { url: "/startups", title: "Startups by Yusuf Abdurakhimov" },
-};
+    "Every startup Yusuf Abdurakhimov has founded, built or advised, from Oqim and foyda to 42 and KHM.app: what each does and where it got to.",
+  path: "/startups",
+});
 
 export default async function Startups() {
   const startups = await getStartups();
 
   return (
     <main className="container-site pt-16 sm:pt-24">
+      <JsonLd
+        data={collectionJsonLd(
+          "Startups",
+          "/startups",
+          startups.map((s) => [s.name, `/startups/${s.slug}`]),
+        )}
+      />
       <SectionHeading
         as="h1"
         tag="Startups"

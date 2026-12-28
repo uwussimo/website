@@ -19,7 +19,15 @@ import {
 } from "@/lib/content";
 import { Ticker } from "@/components/ticker";
 import { JsonLd } from "@/components/json-ld";
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import {
+  PERSON,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  pageMetadata,
+  pressJsonLd,
+} from "@/lib/seo";
+import { clip, sentenceCase, startupTitle } from "@/lib/seo-text";
+import { parsePress } from "@/lib/press";
 import { mediaUrl } from "@/lib/media-url";
 import { avatarSrc } from "@/lib/site";
 import { StartupLogo } from "../../_components/startup-card";
@@ -35,22 +43,17 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const startup = await getStartup((await params).slug);
   if (!startup) return { title: "Startup not found" };
-  const url = `/startups/${startup.slug}`;
-  const description = `${startup.name}: ${startup.description}`.slice(0, 300);
-  return {
-    title: startup.name,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      url,
-      title: `${startup.name} · ${startup.role}`,
-      description,
-      images: startup.logoId
-        ? [{ url: mediaUrl(startup.logoId), alt: startup.name }]
-        : undefined,
+  return pageMetadata({
+    title: startupTitle(startup),
+    description: clip(sentenceCase(startup.description)),
+    path: `/startups/${startup.slug}`,
+    image: {
+      url: `/og/${startup.slug}`,
+      width: 1200,
+      height: 630,
+      alt: startup.name,
     },
-    twitter: { card: "summary", title: startup.name, description },
-  };
+  });
 }
 
 export default async function StartupPage({ params }: Props) {
@@ -106,18 +109,7 @@ export default async function StartupPage({ params }: Props) {
         url,
       };
     });
-  // one article per line: "Title | link | image | outlet | date"
-  const press = (startup.press ?? "")
-    .split("\n")
-    .map((line) => line.split("|").map((x) => x.trim()))
-    .filter(([title, url]) => title && url?.startsWith("http"))
-    .map(([title, url, image, outlet, date]) => ({
-      title,
-      url,
-      image: image || undefined,
-      outlet: outlet || new URL(url).hostname.replace(/^www\./, ""),
-      date: date || undefined,
-    }));
+  const press = parsePress(startup.press);
 
   // you're added first, unless the list already has you in it
   const me = settings.profile.name.toLowerCase();
@@ -165,13 +157,13 @@ export default async function StartupPage({ params }: Props) {
           ]
             .filter(Boolean)
             .join(", "),
-          applicationCategory: "BusinessApplication",
           installUrl: startup.appStoreUrl ?? startup.playStoreUrl,
-          creator: { "@id": `${SITE_URL}/#person` },
+          creator: PERSON,
         }
       : {
           foundingDate: startup.founded,
-          founder: { "@id": `${SITE_URL}/#person` },
+          // cto and builder roles joined a team someone else founded
+          [/founder/i.test(startup.role) ? "founder" : "employee"]: PERSON,
         }),
     sameAs: [
       startup.link,
@@ -179,11 +171,18 @@ export default async function StartupPage({ params }: Props) {
       startup.playStoreUrl,
       startup.instagramUrl,
     ].filter(Boolean),
+    subjectOf: pressJsonLd(startup.press),
   };
 
   return (
     <main className="container-site pt-10 sm:pt-16">
       <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbJsonLd(
+          ["Startups", "/startups"],
+          [startup.name, `/startups/${startup.slug}`],
+        )}
+      />
       <div className="container-narrow">
         <Link
           href="/startups"

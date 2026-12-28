@@ -1,7 +1,15 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { mediaUrl } from "@/lib/media-url";
-import { SITE_NAME, SITE_URL, absoluteUrl, isoDate } from "@/lib/seo";
+import {
+  PERSON,
+  SITE_URL,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  isoDate,
+  pageMetadata,
+} from "@/lib/seo";
+import { essayDescription } from "@/lib/seo-text";
 import { JsonLd } from "@/components/json-ld";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -22,36 +30,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getEssay(slug);
   if (!post) return { title: "Essay not found" };
-  const url = `/essays/${post.slug}`;
-  const image = post.coverId
-    ? {
-        url: `${mediaUrl(post.coverId)}?w=1280&fm=jpg`,
-        width: 1280,
-        height: 853,
-        alt: post.title,
-      }
-    : undefined;
-  return {
+  return pageMetadata({
     title: post.title,
-    description: post.description ?? undefined,
-    alternates: { canonical: url },
+    description: essayDescription(post),
+    path: `/essays/${post.slug}`,
+    image: post.coverId
+      ? {
+          url: `${mediaUrl(post.coverId)}?w=1280&fm=jpg`,
+          width: 1280,
+          height: 853,
+          alt: post.title,
+        }
+      : undefined,
     openGraph: {
       type: "article",
-      siteName: SITE_NAME,
-      url,
-      title: post.title,
-      description: post.description ?? undefined,
       publishedTime: isoDate(post.date).toISOString(),
       authors: [SITE_URL],
-      images: image ? [image] : undefined,
     },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description ?? undefined,
-      images: image ? [image.url] : undefined,
-    },
-  };
+  });
 }
 
 export default async function Essay({ params }: Props) {
@@ -68,7 +64,7 @@ export default async function Essay({ params }: Props) {
         data={{
           "@type": "BlogPosting",
           headline: post.title,
-          description: post.description ?? undefined,
+          description: essayDescription(post),
           datePublished: isoDate(post.date).toISOString(),
           url: absoluteUrl(`/essays/${post.slug}`),
           mainEntityOfPage: absoluteUrl(`/essays/${post.slug}`),
@@ -77,29 +73,15 @@ export default async function Essay({ params }: Props) {
             : undefined,
           wordCount: words,
           inLanguage: "en",
-          author: { "@id": `${SITE_URL}/#person` },
-          publisher: { "@id": `${SITE_URL}/#person` },
+          author: PERSON,
+          publisher: PERSON,
         }}
       />
       <JsonLd
-        data={{
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Essays",
-              item: absoluteUrl("/essays"),
-            },
-            {
-              "@type": "ListItem",
-              position: 3,
-              name: post.title,
-              item: absoluteUrl(`/essays/${post.slug}`),
-            },
-          ],
-        }}
+        data={breadcrumbJsonLd(
+          ["Essays", "/essays"],
+          [post.title, `/essays/${post.slug}`],
+        )}
       />
       <article className="container-narrow">
         <header className="mb-8 flex flex-col items-center text-center">
@@ -119,12 +101,29 @@ export default async function Essay({ params }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={`${mediaUrl(post.coverId)}?w=1280&fm=jpg`}
-            alt=""
+            alt={`Illustration for “${post.title}”`}
             className="mb-10 aspect-[3/2] w-full object-contain mix-blend-multiply"
           />
         )}
         <div className="essay-body">
-          <ReactMarkdown rehypePlugins={[rehypeRaw]}>
+          <ReactMarkdown
+            rehypePlugins={[rehypeRaw]}
+            components={{
+              // pasted images often carry a file name as their alt text
+              img: ({ src, alt }) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={src}
+                  alt={
+                    alt && !/^(ChatGPT )?Image\b/i.test(alt)
+                      ? alt
+                      : `Illustration from “${post.title}”`
+                  }
+                  loading="lazy"
+                />
+              ),
+            }}
+          >
             {post.content}
           </ReactMarkdown>
         </div>

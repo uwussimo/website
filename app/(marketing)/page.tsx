@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -12,6 +13,7 @@ import {
 import { mediaUrl } from "@/lib/media-url";
 import { fillPlaceholders } from "@/lib/settings";
 import { avatarSrc, yearsBuilding } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { EssayCard } from "./_components/essay-card";
@@ -19,6 +21,14 @@ import { Ticker } from "@/components/ticker";
 import { Photo } from "@/components/photo";
 import { StartupCard, StartupLogo } from "./_components/startup-card";
 import { CtaSection } from "./_components/cta-section";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Yusuf Abdurakhimov: founder & engineer, building Oqim",
+  description:
+    "Founder and engineer from Tashkent, building OQIM.app and foyda.app. The startups I've founded and built, and essays on product, shipping and sales.",
+  path: "/",
+  openGraph: { title: "Yusuf Abdurakhimov: founder & engineer" },
+});
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 

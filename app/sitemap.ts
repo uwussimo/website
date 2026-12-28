@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getEssays, getStartups } from "@/lib/content";
+import { mediaUrl } from "@/lib/media-url";
 import { SITE_URL, isoDate } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -24,6 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...essays.map((essay) => ({
       url: `${SITE_URL}/essays/${essay.slug}`,
       lastModified: isoDate(essay.date),
+      images: essay.coverId
+        ? [`${SITE_URL}${mediaUrl(essay.coverId)}?w=1280`]
+        : undefined,
       changeFrequency: "yearly" as const,
       priority: 0.7,
     })),

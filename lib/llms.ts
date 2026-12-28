@@ -1,7 +1,7 @@
 import { statusLabels } from "./career";
 import { getEssay, getEssays, getSettings, getStartups } from "./content";
 import { fillPlaceholders } from "./settings";
-import { SITE_URL } from "./seo";
+import { FULL_NAME, SITE_URL } from "./seo";
 import { yearsBuilding } from "./site";
 
 /**
@@ -25,6 +25,8 @@ export async function llmsText({ full }: { full: boolean }) {
     `# ${profile.name}`,
     "",
     `> ${profile.tagline}. ${lede}`,
+    "",
+    `Full name: ${FULL_NAME}.`,
     "",
     about.bioLead,
     "",

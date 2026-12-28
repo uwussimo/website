@@ -2,21 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getEssays } from "@/lib/content";
 import { mediaUrl } from "@/lib/media-url";
+import { collectionJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 
-export const metadata: Metadata = {
-  title: "Essays",
-  description: "Essays on product, startups and the long road from Tashkent.",
-  alternates: { canonical: "/essays" },
-  openGraph: { url: "/essays", title: "Essays by Yusuf Abdurakhimov" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Essays on startups, product and shipping",
+  description:
+    "Essays by Yusuf Abdurakhimov on shipping products, building startup teams, sales, and the long road from Tashkent to the Bay Area.",
+  path: "/essays",
+});
 
 export default async function Essays() {
   const essays = await getEssays();
 
   return (
     <main className="container-site pt-16 sm:pt-24">
+      <JsonLd
+        data={collectionJsonLd(
+          "Essays",
+          "/essays",
+          essays.map((e) => [e.title, `/essays/${e.slug}`]),
+        )}
+      />
       <SectionHeading
         as="h1"
         tag="Writing"
