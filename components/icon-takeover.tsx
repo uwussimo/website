@@ -65,9 +65,11 @@ export const IconTakeover = ({ className }: { className?: string }) => (
         style={
           {
             "--wait": `${Math.round(90 + (56 - y) * 6 + Math.abs(x - 32) * 2)}ms`,
+            // pages change at once, so a click climbs the u in about 0.1s
+            "--quick": `${Math.round((56 - y) * 2 + Math.abs(x - 32) * 0.5)}ms`,
           } as React.CSSProperties
         }
-        className={`${grow} fill-white transition-[scale,fill] duration-150 ease-out group-data-lit:animate-ember group-data-lit:fill-[#ff5c24] group-data-lit:[animation-delay:var(--wait)] motion-reduce:animate-none! group-hover:delay-(--wait) group-hover:duration-300 group-hover:ease-[cubic-bezier(0.34,1.56,0.64,1)]`}
+        className={`${grow} fill-white transition-[scale,fill] duration-150 ease-out group-data-lit:animate-ember group-data-lit:fill-[#ff5c24] group-data-lit:[animation-delay:var(--quick)] group-data-lit:delay-(--quick)! group-data-lit:duration-100! motion-reduce:animate-none! group-hover:delay-(--wait) group-hover:duration-300 group-hover:ease-[cubic-bezier(0.34,1.56,0.64,1)]`}
       />
     ))}
   </svg>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconTakeover } from "@/components/icon-takeover";
 import { cn } from "@/lib/utils";
 import { avatarSrc } from "@/lib/site";
@@ -17,6 +17,9 @@ const links = [
 
 // where "Book a call" leads
 const CONSULTING = "/consulting";
+
+// one climb of orange up the u: the ripple plus the last dot's delay
+const PLAY_MS = 720;
 
 /** Whether the navbar sits over a part of the page marked `data-navbar="dark"`. */
 function useOverDark(pathname: string) {
@@ -43,6 +46,24 @@ const Navbar = ({ profile }: { profile: Settings["profile"] }) => {
   const [open, setOpen] = useState(false);
   // the icon over the photo has been clicked, and glows until left alone
   const [lit, setLit] = useState(false);
+  const litUntil = useRef(0);
+  const dimming = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // the page changes at once and the cursor moves on, so a click always gets
+  // to play through once before it can be cleared
+  const dim = () => {
+    clearTimeout(dimming.current);
+    dimming.current = setTimeout(
+      () => setLit(false),
+      Math.max(0, litUntil.current - Date.now()),
+    );
+  };
+  const light = () => {
+    clearTimeout(dimming.current);
+    litUntil.current = Date.now() + PLAY_MS;
+    setLit(true);
+    // a tap never "leaves", so on touch screens it clears by itself
+    if (!window.matchMedia("(hover: hover)").matches) dim();
+  };
   const dark = useOverDark(pathname);
   // the consulting page has its own button, and it should be the only one
   const showBook = pathname !== CONSULTING;
@@ -74,14 +95,9 @@ const Navbar = ({ profile }: { profile: Settings["profile"] }) => {
           <Link
             href="/"
             data-lit={lit || undefined}
-            onClick={() => {
-              setLit(true);
-              // a tap never "leaves", so on touch screens it clears by itself
-              if (!window.matchMedia("(hover: hover)").matches)
-                setTimeout(() => setLit(false), 1800);
-            }}
-            onPointerLeave={() => setLit(false)}
-            onBlur={() => setLit(false)}
+            onClick={light}
+            onPointerLeave={dim}
+            onBlur={dim}
             className="group flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition-colors hover:bg-foreground/[0.04]"
           >
             {/* the photo turns into the site's icon on hover, orange on click */}
