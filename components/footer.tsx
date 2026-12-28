@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { PAGES, socialLinks } from "@/lib/site";
 import type { Settings } from "@/lib/settings";
+import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 
+/** The site footer: link columns over "usufdev" printed in halftone dots. */
 const Footer = ({
   profile,
   footer,
@@ -9,54 +10,40 @@ const Footer = ({
   profile: Settings["profile"];
   footer: Settings["footer"];
 }) => (
-  <footer className="mt-28 bg-foreground text-background">
-    <div className="container-site py-16">
-      <div className="flex flex-col justify-between gap-12 md:flex-row">
-        <div className="space-y-4 text-[18px] tracking-[-0.02em]">
-          <p>{footer.line1}</p>
-          <p>{footer.line2}</p>
-          <p>{footer.line3}</p>
-        </div>
-        <div className="flex gap-16">
-          <div>
-            <p className="mb-3 text-[14px] text-background/60">Pages</p>
-            <ul className="space-y-2 text-[18px] tracking-[-0.02em]">
-              {PAGES.map(({ label, href }) => (
-                <li key={href}>
-                  <Link href={href} className="hover:opacity-70">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="mb-3 text-[14px] text-background/60">Socials</p>
-            <ul className="space-y-2 text-[18px] tracking-[-0.02em]">
-              {socialLinks(profile).map(({ label, href }) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:opacity-70"
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div className="mt-14 flex flex-col gap-2 border-t border-background/15 pt-6 text-[14px] text-background/70 sm:flex-row sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} {footer.copyright}. All rights reserved.
-        </p>
-        <p>usufdev.com</p>
-      </div>
-    </div>
-  </footer>
+  <HalftoneWordmarkFooter
+    className="mt-28"
+    wordmark="usufdev"
+    label={footer.copyright}
+    meta={`© ${new Date().getFullYear()} · usufdev.com`}
+    columns={[
+      {
+        title: "Pages",
+        links: PAGES.map(({ label, href }) => ({ label, href })),
+      },
+      {
+        title: "Socials",
+        links: socialLinks(profile).map(({ label, href }) => ({
+          label,
+          href,
+          external: true,
+        })),
+      },
+      {
+        title: "Now",
+        links: [footer.line1, footer.line2, footer.line3]
+          .filter(Boolean)
+          .map((label) => ({ label })),
+      },
+    ]}
+    fontFamily="inherit"
+    plainType
+    height="clamp(360px, 40vw, 480px)"
+    // near-black, the word in dim grey dots that warm to orange where
+    // the pointer pushes them
+    palette={{ background: "#111111", ink: "#ffffff", warm: "#e9762b" }}
+    dotColor="#3a3a3a"
+    grain={0}
+  />
 );
 
 export { Footer };

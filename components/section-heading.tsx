@@ -29,12 +29,13 @@ export function SectionHeading({
       <Heading
         className={cn(
           Heading === "h1" ? "h-display" : "h-section",
-          "max-w-[720px] text-balance",
+          "text-balance",
+          "max-w-[720px]",
         )}
       >
         {title}
       </Heading>
-      {lede && <p className="lede max-w-[560px] text-pretty">{lede}</p>}
+      {lede && <p className="lede measure text-pretty">{lede}</p>}
     </Reveal>
   );
 }

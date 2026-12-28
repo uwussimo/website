@@ -7,25 +7,46 @@ import { cn } from "@/lib/utils";
 export function Ticker({
   children,
   duration = 40,
-  gap = "gap-4",
+  gap = 16,
+  reverse = false,
+  fade = 10,
   className,
 }: {
   children: React.ReactNode;
   duration?: number;
-  gap?: string;
+  /** space between items, in pixels; also the seam between the two copies */
+  gap?: number;
+  /** scroll left to right instead */
+  reverse?: boolean;
+  /** how far in from each edge the fade reaches, in percent */
+  fade?: number;
   className?: string;
 }) {
   return (
-    <div className={cn("marquee-fade overflow-hidden", className)} data-marquee>
+    <div
+      className={cn("overflow-hidden", className)}
+      style={{
+        maskImage: `linear-gradient(to right, transparent, black ${fade}%, black ${100 - fade}%, transparent)`,
+      }}
+      data-marquee
+    >
       <div
         className="flex w-max animate-marquee"
-        style={{ "--marquee-duration": `${duration}s` } as React.CSSProperties}
+        style={
+          {
+            "--marquee-duration": `${duration}s`,
+            animationDirection: reverse ? "reverse" : "normal",
+          } as React.CSSProperties
+        }
       >
         {[0, 1].map((copy) => (
           <div
             key={copy}
-            className={cn("flex shrink-0 items-center pr-4", gap)}
+            className="flex shrink-0 items-center"
+            style={{ gap, paddingRight: gap }}
             aria-hidden={copy === 1}
+            // the copy is only there for the loop; keep its links out of tab order
+            inert={copy === 1}
           >
             {children}
           </div>

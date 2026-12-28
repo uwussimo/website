@@ -2,47 +2,49 @@ import Image from "next/image";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, TelegramIcon } from "@hugeicons/core-free-icons";
-import { formatPeriod } from "@/lib/career";
 import {
-  getCovers,
   getEssays,
+  getLifePhotos,
   getExperience,
-  getMediaSizes,
   getSettings,
   getStartups,
 } from "@/lib/content";
 import { mediaUrl } from "@/lib/media-url";
 import { fillPlaceholders } from "@/lib/settings";
 import { avatarSrc, yearsBuilding } from "@/lib/site";
-import { CountUp } from "@/components/count-up";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
+import { EssayCard } from "./_components/essay-card";
 import { Ticker } from "@/components/ticker";
 import { Photo } from "@/components/photo";
-import { StartupCard } from "./_components/startup-card";
+import { StartupCard, StartupLogo } from "./_components/startup-card";
 import { CtaSection } from "./_components/cta-section";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 
 export default async function Home() {
-  const [startups, covers, work, essays, settings] = await Promise.all([
+  const [startups, work, essays, settings, photos] = await Promise.all([
     getStartups(),
-    getCovers(),
     getExperience("work"),
     getEssays(),
     getSettings(),
+    getLifePhotos(),
   ]);
   const { home, profile } = settings;
   const featured = startups.filter((s) => s.featured);
   const numbers = { startups: startups.length, years: yearsBuilding() };
   const fill = (text: string) => fillPlaceholders(text, numbers);
 
-  // the photo strip keeps each picture's own aspect ratio
-  const sizes = await getMediaSizes(home.strip.map((p) => p.mediaId));
-
-  const companies = [
-    ...new Set([...startups.map((s) => s.name), ...work.map((w) => w.company)]),
-  ];
+  // hand-picked strip photos first, then every other instagram post, each
+  // picture once
+  const gallery = [
+    ...new Map(
+      [...home.strip, ...photos].map(({ mediaId, caption }) => [
+        mediaId,
+        { mediaId, caption },
+      ]),
+    ).values(),
+  ].slice(0, 12);
 
   return (
     <main>
@@ -53,20 +55,20 @@ export default async function Home() {
           {home.badge}
         </span>
         <h1
-          className="h-display animate-rise mt-6 max-w-[760px] text-balance"
-          style={delay(100)}
+          className="h-display title-wide animate-rise mt-6 text-balance"
+          style={delay(50)}
         >
           {home.title}
         </h1>
         <p
-          className="lede animate-rise mt-6 max-w-[520px] text-pretty"
-          style={delay(200)}
+          className="lede measure animate-rise mt-6 text-pretty"
+          style={delay(100)}
         >
           {home.subtitle}
         </p>
         <div
           className="animate-rise mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
-          style={delay(300)}
+          style={delay(150)}
         >
           <a
             href={profile.chatUrl}
@@ -81,58 +83,36 @@ export default async function Home() {
             {home.secondaryLabel}
           </Link>
         </div>
-        <div
-          className="animate-rise mt-12 w-full max-w-[720px]"
-          style={delay(400)}
-        >
-          <Ticker duration={45} gap="gap-10">
-            {companies.map((name) => (
-              <span
-                key={name}
-                className="whitespace-nowrap text-[18px] font-semibold tracking-[-0.03em] text-foreground/35 lowercase"
+        <div className="container-narrow animate-rise mt-12" style={delay(200)}>
+          <Ticker duration={30} gap={28} fade={20}>
+            {startups.map((startup) => (
+              <Link
+                key={startup.id}
+                href={`/startups/${startup.slug}`}
+                className="group flex items-center gap-2.5"
               >
-                {name}
-              </span>
+                <StartupLogo
+                  startup={startup}
+                  size={36}
+                  className="transition-transform duration-200 group-hover:scale-[1.08]"
+                />
+                <span className="whitespace-nowrap text-[14px] font-medium tracking-[-0.02em] text-foreground/60 transition-colors group-hover:text-foreground">
+                  {startup.name}
+                </span>
+              </Link>
             ))}
           </Ticker>
         </div>
       </section>
 
-      {/* photo strip */}
-      {home.strip.length > 0 && (
-        <Reveal variant="grow" className="mt-4">
-          <Ticker duration={70} gap="gap-4">
-            {home.strip.map(({ mediaId, caption }) => {
-              const size = sizes[mediaId];
-              const ratio = size ? size.width / size.height : 0.8;
-              return (
-                <div
-                  key={mediaId}
-                  className="img-card h-[260px] shrink-0 sm:h-[360px]"
-                  style={{ aspectRatio: ratio }}
-                >
-                  <Image
-                    src={mediaUrl(mediaId)}
-                    alt={caption}
-                    fill
-                    sizes="400px"
-                    className="object-cover"
-                  />
-                </div>
-              );
-            })}
-          </Ticker>
-        </Reveal>
-      )}
-
       {/* selected startups */}
       {featured.length > 0 && (
         <section className="container-site mt-32">
           <SectionHeading tag="Selected startups" title={home.startupsTitle} />
-          <div className="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2">
+          <div className="mt-14 grid gap-x-10 sm:grid-cols-2">
             {featured.map((startup, i) => (
-              <Reveal key={startup.id} delay={(i % 2) * 80}>
-                <StartupCard startup={startup} cover={covers[startup.slug]} />
+              <Reveal key={startup.id} delay={(i % 2) * 40}>
+                <StartupCard startup={startup} />
               </Reveal>
             ))}
           </div>
@@ -146,101 +126,80 @@ export default async function Home() {
       )}
 
       {/* about */}
-      <section className="container-site mt-32 grid items-center gap-10 lg:grid-cols-2">
-        <Reveal>
-          <span className="tag">About</span>
-          <h2 className="h-section mt-5 whitespace-pre-line">
-            {home.aboutTitle}
+      <section className="container-site mt-32">
+        <div className="container-narrow text-center">
+          <Photo
+            src={avatarSrc(profile)}
+            alt={`Portrait of ${profile.name}`}
+            sizes="72px"
+            className="mx-auto size-[72px] rounded-full"
+          />
+          <h2 className="mt-5 text-[32px] font-semibold leading-tight tracking-[-0.04em]">
+            {home.aboutTitle.replace(/\s+/g, " ")}.
           </h2>
-          <p className="lede mt-6 max-w-[460px]">{fill(home.aboutText)}</p>
+          <p className="lede measure mx-auto mt-3">{fill(home.aboutText)}</p>
+
           {home.stats.length > 0 && (
-            <div className="mt-8 grid grid-cols-3 gap-3">
+            <div className="mt-10 grid grid-cols-2 gap-y-6 sm:grid-cols-4">
               {home.stats.map(({ value, label }) => (
-                <div key={label} className="card p-4 sm:p-5">
-                  <p className="text-[24px] font-semibold tracking-[-0.04em]">
-                    <CountUp value={fill(value)} />
+                <div key={label} className="px-2">
+                  <p className="text-[28px] font-semibold tracking-[-0.04em] tabular-nums">
+                    {fill(value)}
                   </p>
-                  <p className="meta mt-1">{label}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-foreground/50">
+                    {label}
+                  </p>
                 </div>
               ))}
             </div>
           )}
-          <Link href="/about" className="btn-secondary mt-8">
-            More about me
-            <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
-          </Link>
-        </Reveal>
-        <Reveal variant="grow">
-          <Photo
-            src={avatarSrc(profile)}
-            alt={`Portrait of ${profile.name}`}
-            sizes="(min-width: 1024px) 508px, 100vw"
-            className="aspect-square w-full"
-          />
-        </Reveal>
-      </section>
 
-      {/* work */}
-      {work.length > 0 && (
-        <section className="container-site mt-32">
-          <SectionHeading tag="Where I've worked" title={home.workTitle} />
-          <Reveal className="mx-auto mt-14 max-w-[760px]">
-            {work.slice(0, 6).map((item) => (
-              <Link
-                key={item.id}
-                href="/about#experience"
-                className="flex items-baseline justify-between gap-6 border-t border-border py-5 transition-colors hover:bg-surface"
-              >
-                <span className="min-w-0">
-                  <span className="h-card block truncate">{item.company}</span>
-                  <span className="meta block">{item.role.toLowerCase()}</span>
-                </span>
-                <span className="meta shrink-0">{formatPeriod(item)}</span>
-              </Link>
-            ))}
-            <div className="border-t border-border pt-8 text-center">
-              <Link href="/about#experience" className="btn-secondary">
-                What I did there
-                <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
-              </Link>
-            </div>
-          </Reveal>
-        </section>
-      )}
+          {gallery.length > 0 && (
+            <Ticker duration={40} gap={8} fade={12} className="mt-9 py-1">
+              {/* repeated so one copy is always wider than the column */}
+              {Array.from(
+                { length: Math.ceil(8 / gallery.length) },
+                () => gallery,
+              )
+                .flat()
+                .map(({ mediaId, caption }, i) => (
+                  <div
+                    key={`${mediaId}-${i}`}
+                    className="img-card size-24 shrink-0 rounded-xl transition-transform duration-200 hover:scale-[1.04] sm:size-28"
+                  >
+                    <Image
+                      src={mediaUrl(mediaId)}
+                      alt={caption}
+                      title={caption}
+                      fill
+                      sizes="112px"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+            </Ticker>
+          )}
+
+          <Link
+            href="/about"
+            className="mt-8 inline-flex items-center gap-1 text-[15px] font-medium text-foreground/70 transition-colors hover:text-foreground"
+          >
+            More about me
+            <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
+          </Link>
+        </div>
+      </section>
 
       {/* essays */}
       {essays.length > 0 && (
         <section className="container-site mt-32">
           <SectionHeading tag="Writing" title={home.essaysTitle} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2">
-            {essays.slice(0, 4).map((essay, i) => (
-              <Reveal key={essay.slug} delay={(i % 2) * 80}>
-                <Link
-                  href={`/essays/${essay.slug}`}
-                  className="card pop flex h-full flex-col justify-between p-6 sm:p-8"
-                >
-                  <div>
-                    <p className="meta">
-                      {essay.date} · {essay.readTime} read
-                    </p>
-                    <h3 className="mt-3 text-[24px] font-medium leading-[1.2] tracking-[-0.03em]">
-                      {essay.title}
-                    </h3>
-                    {essay.description && (
-                      <p className="body-text mt-3 text-foreground/70">
-                        {essay.description}
-                      </p>
-                    )}
-                  </div>
-                  <span className="mt-6 inline-flex items-center gap-1 text-[14px] font-medium">
-                    Read{" "}
-                    <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
-                  </span>
-                </Link>
-              </Reveal>
+          <Reveal className="mt-10 grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3">
+            {essays.slice(0, 6).map((essay) => (
+              <EssayCard key={essay.slug} essay={essay} />
             ))}
-          </div>
-          <Reveal className="mt-10 text-center">
+          </Reveal>
+          <Reveal className="mt-8 text-center">
             <Link href="/essays" className="btn-secondary">
               All {essays.length} essays
               <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
@@ -249,7 +208,12 @@ export default async function Home() {
         </section>
       )}
 
-      <CtaSection work={work} home={home} chatUrl={profile.chatUrl} />
+      <CtaSection
+        work={work}
+        startups={startups}
+        home={home}
+        chatUrl={profile.chatUrl}
+      />
     </main>
   );
 }

@@ -2,6 +2,8 @@
 // the database; see lib/content.ts.
 
 export const statusLabels: Record<string, string> = {
+  // live and still being built, day to day
+  building: "building now",
   active: "live",
   stealth: "stealth",
   discontinued: "ended",
@@ -19,14 +21,6 @@ type Dated = {
   endDate: string | null;
   whenLabel: string | null;
 };
-
-function parseDate(value: string, now: Date): Date {
-  if (value === "present") return now;
-  const [year, month] = value.split("-").map(Number);
-  return new Date(year, (month ?? 1) - 1, 1);
-}
-
-const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
 const MONTHS = [
   "jan",
@@ -55,28 +49,4 @@ export function formatPeriod({ startDate, endDate, whenLabel }: Dated): string {
   const from = formatDate(startDate);
   const to = formatDate(endDate);
   return from === to ? from : `${from} — ${to}`;
-}
-
-export function formatDuration(
-  { startDate, endDate }: Dated,
-  now: Date = new Date(),
-): string | null {
-  if (!startDate || !endDate) return null;
-  const from = parseDate(startDate, now);
-  const to = parseDate(endDate, now);
-  // year-only dates can be off by most of a year, so say so
-  if (!startDate.includes("-")) {
-    return `~${plural(Math.max(1, to.getFullYear() - from.getFullYear()), "yr")}`;
-  }
-  // both the first and the last month count, the way linkedin shows it
-  const months =
-    (to.getFullYear() - from.getFullYear()) * 12 +
-    (to.getMonth() - from.getMonth()) +
-    1;
-  const years = Math.floor(months / 12);
-  const parts = [
-    years > 0 && plural(years, "yr"),
-    months % 12 > 0 && plural(months % 12, "mo"),
-  ].filter(Boolean);
-  return parts.join(" ") || "<1 mo";
 }

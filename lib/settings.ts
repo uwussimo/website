@@ -35,7 +35,6 @@ export const settingDefaults = {
       { value: "{years}+", label: "years building products" },
       { value: "13.7k+", label: "learners on 42.uz" },
     ] as Stat[],
-    workTitle: "From Tashkent to the Bay, one team at a time.",
     essaysTitle: "Things I've written.",
     ctaTitle: "Have an idea in mind? Let's make it real.",
     ctaText:
@@ -61,12 +60,6 @@ export const settingDefaults = {
       "Expo",
       "Node.js",
     ],
-    workTitle: "Every team, for how long, and what I did there.",
-    educationTitle: "Where I studied.",
-    talksTitle: "Rooms I've spoken in.",
-    instagramTitle: "A few moments from Instagram.",
-    playlistUrl:
-      "https://open.spotify.com/embed/playlist/2HMFDNtUN8CzRy1vShvYDQ",
   },
   footer: {
     line1: "Telegram: @usufdev",

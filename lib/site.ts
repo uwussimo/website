@@ -2,9 +2,9 @@ import type { Settings } from "./settings";
 
 export const PAGES = [
   { label: "Home", href: "/" },
+  { label: "Essays", href: "/essays" },
   { label: "Startups", href: "/startups" },
   { label: "About", href: "/about" },
-  { label: "Essays", href: "/essays" },
 ];
 
 /** The social links that are filled in, in a fixed order. */
@@ -20,6 +20,11 @@ export const socialLinks = (profile: Settings["profile"]) =>
   )
     .filter(([, href]) => href)
     .map(([label, href]) => ({ label, href: href as string }));
+
+/** Logos for places that aren't one of the startups, by work-entry slug. */
+export const companyLogos: Record<string, string> = {
+  dorim: "/logos/dorim.png",
+};
 
 /** the year the first job on the work page started */
 export const FIRST_YEAR = 2020;

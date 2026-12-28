@@ -7,47 +7,61 @@ import { statusLabels } from "@/lib/career";
 import type { Startup } from "@/lib/content";
 import { mediaUrl } from "@/lib/media-url";
 
-/** The startup's logo: an uploaded one, else its favicon, else a letter. */
+/**
+ * The startup's logo as an app icon: an uploaded one, else the site's
+ * apple-touch-icon, else its favicon, else a letter. The image fills the rounded square, the way the App Store shows them.
+ */
 export function StartupLogo({
   startup,
+  src,
   size = 48,
   className = "",
 }: {
   startup: Pick<Startup, "name" | "link" | "logoId">;
+  /** a logo address to use instead of the stored one */
+  src?: string;
   size?: number;
   className?: string;
 }) {
-  const { name, link, logoId } = startup;
-  const [faviconError, setFaviconError] = useState(false);
-  const faviconUrl =
-    link && !faviconError ? `${link.replace(/\/$/, "")}/favicon.ico` : null;
+  const { name, link } = startup;
+  const logo = src ?? (startup.logoId ? mediaUrl(startup.logoId) : null);
+  // how many of the site's own icons have failed to load so far
+  const [failed, setFailed] = useState(0);
+  const site = link?.replace(/\/$/, "");
+  const icons = site
+    ? [`${site}/apple-touch-icon.png`, `${site}/favicon.ico`]
+    : [];
+  const iconUrl = icons[failed] ?? null;
+  // move past this icon, once, however many times its failure is noticed
+  const skip = () => setFailed((n) => Math.max(n, failed + 1));
 
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-background ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-[22.5%] bg-surface-strong shadow-[0_2px_8px_rgb(0_0_0/0.08)] ${className}`}
       style={{ width: size, height: size }}
     >
-      {logoId ? (
+      {logo ? (
         <Image
-          src={mediaUrl(logoId)}
+          src={logo}
           alt={name}
           fill
           sizes={`${size}px`}
-          className="object-contain p-[18%]"
+          className="object-cover"
         />
-      ) : faviconUrl ? (
+      ) : iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={faviconUrl}
+          key={iconUrl}
+          src={iconUrl}
           alt={name}
           width={size}
           height={size}
-          className="size-full object-contain p-[18%]"
-          // a favicon that fails before hydration never fires onError
+          className="size-full object-cover"
+          // an icon that fails before hydration never fires onError
           ref={(img) => {
-            if (img?.complete && img.naturalWidth === 0) setFaviconError(true);
+            if (img?.complete && img.naturalWidth === 0) skip();
           }}
-          onError={() => setFaviconError(true)}
+          onError={skip}
         />
       ) : (
         <span
@@ -61,42 +75,33 @@ export function StartupLogo({
   );
 }
 
-/** A startup in a grid: cover image (or a logo card), name, role. */
-export function StartupCard({
-  startup,
-  cover,
-}: {
-  startup: Startup;
-  cover?: string;
-}) {
-  const { slug, name, role, status, founded } = startup;
+/** A startup as an App Store row: icon, name, one-line pitch, "View". */
+export function StartupCard({ startup }: { startup: Startup }) {
+  const { slug, name, description, status, founded } = startup;
   return (
-    <Link href={`/startups/${slug}`} className="group block">
-      <div className="img-card pop aspect-[4/3]">
-        {cover ? (
-          <Image
-            src={cover}
-            alt={name}
-            fill
-            sizes="(min-width: 1040px) 508px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-[50%_20%]"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-4">
-            <StartupLogo startup={startup} size={72} />
-            <span className="text-[22px] font-semibold tracking-[-0.04em] lowercase">
-              {name}
-            </span>
-          </div>
-        )}
+    <Link
+      href={`/startups/${slug}`}
+      className="group flex items-center gap-4 rounded-2xl py-2"
+    >
+      <StartupLogo
+        startup={startup}
+        size={64}
+        className="transition-transform group-hover:scale-[1.04]"
+      />
+      <div className="flex min-w-0 flex-1 items-center gap-3 self-stretch py-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[16px] font-semibold tracking-[-0.02em] lowercase">
+            {name}
+          </h3>
+          <p className="meta truncate">{description}</p>
+          <p className="meta mt-0.5 truncate text-[12px] text-foreground/40">
+            {statusLabels[status] ?? status} · {founded}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-surface-strong px-4 py-1.5 text-[13px] font-semibold tracking-[-0.01em] transition-colors group-hover:bg-foreground group-hover:text-background">
+          View
+        </span>
       </div>
-      <h3 className="h-card mt-4">
-        {name}{" "}
-        <span className="text-foreground/60">– {role.toLowerCase()}</span>
-      </h3>
-      <p className="meta">
-        {statusLabels[status] ?? status} · {founded}
-      </p>
     </Link>
   );
 }

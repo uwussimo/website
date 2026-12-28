@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEssays } from "@/lib/content";
+import { mediaUrl } from "@/lib/media-url";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = {
-  title: "Essays | Yusuf Abdurakhimov",
+  title: "Essays",
   description: "Essays on product, startups and the long road from Tashkent.",
+  alternates: { canonical: "/essays" },
+  openGraph: { url: "/essays", title: "Essays by Yusuf Abdurakhimov" },
 };
 
 export default async function Essays() {
@@ -20,23 +23,32 @@ export default async function Essays() {
         title="Things I've written."
         lede="Essays on product, startups and the long road from Tashkent."
       />
-      <div className="mx-auto mt-14 max-w-[760px]">
+      <div className="container-narrow mt-14">
         {essays.map((essay, i) => (
-          <Reveal key={essay.slug} delay={Math.min(i, 4) * 40}>
+          <Reveal key={essay.slug} delay={Math.min(i, 4) * 25}>
             <Link
               href={`/essays/${essay.slug}`}
-              className="group flex flex-col gap-1 border-t border-border py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+              className="group -mx-3 flex items-center gap-5 rounded-2xl px-3 py-3 transition-colors duration-200 hover:bg-surface"
             >
-              <span>
+              {essay.coverId && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`${mediaUrl(essay.coverId)}?w=480`}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-[3/2] w-36 shrink-0 object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03] sm:w-48"
+                />
+              )}
+              <span className="min-w-0 flex-1">
                 <span className="h-card block">{essay.title}</span>
                 {essay.description && (
-                  <span className="meta mt-1 block max-w-[520px]">
+                  <span className="meta measure mt-1 block">
                     {essay.description}
                   </span>
                 )}
               </span>
-              <span className="meta shrink-0">
-                {essay.date} · {essay.readTime}
+              <span className="meta hidden shrink-0 sm:block">
+                {essay.readTime}
               </span>
             </Link>
           </Reveal>
